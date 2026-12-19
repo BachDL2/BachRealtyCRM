@@ -3,101 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BachNavy CRM Web</title>
+  <title>BachNavy CRM Mobile</title>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    header { position: sticky; top: 0; z-index: 30; background: #0f172a; color: #fff; padding: 10px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 12px; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { font-size: 16px; font-weight: 800; }
-    .meta { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
-    .controls { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    input, select, button { padding: 7px 9px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; }
+    .meta { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    input, select, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
     input, select { background: #fff; color: #0f172a; }
     button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; }
-    button.sec { background: #334155; }
-    .table-wrap { width: 100%; overflow-x: auto; background: #fff; }
-    table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 13px; }
-    thead th { position: sticky; top: 0; background: #e2e8f0; color: #0f172a; text-align: left; padding: 9px 10px; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
-    tbody td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-    tbody tr:nth-child(even) { background: #f8fafc; }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .t-thom { background: #dcfce7; color: #166534; }
-    .t-ngon { background: #dbeafe; color: #1e40af; }
-    .t-ok { background: #fef9c3; color: #854d0e; }
-    .t-khoai { background: #ffedd5; color: #9a3412; }
-    .t-khet { background: #fee2e2; color: #991b1b; }
-    .note-in { width: 180px; padding: 5px 6px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 4px; }
-    .pager { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 12px; background: #fff; border-top: 1px solid #e2e8f0; font-size: 13px; }
+    .list { padding: 12px; display: grid; gap: 10px; }
+    .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-right: 6px; background: #e0f2fe; color: #0369a1; }
+    .badge-ward { background: #dcfce7; color: #166534; }
+    .info { font-size: 13px; color: #475569; margin: 8px 0 6px; line-height: 1.45; }
+    textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit; }
+    .empty { text-align: center; padding: 28px 12px; color: #64748b; }
   </style>
 </head>
 <body>
   <header>
     <div class="top">
-      <div>
-        <div class="brand">BachNavy CRM</div>
-        <div class="meta" id="meta">Đang tải...</div>
-      </div>
+      <strong>BachNavy CRM</strong>
       <button id="btnSync" onclick="syncData()">Cập nhật data</button>
     </div>
-    <div class="controls">
-      <input id="q" type="search" placeholder="Tìm đường, phường, mã căn..." oninput="page=1;render()" style="flex:1; min-width:160px;" />
-      <select id="ward" onchange="page=1;render()"><option value="">Tất cả phường</option></select>
-      <select id="tier" onchange="page=1;render()">
+    <div class="meta" id="meta">Đang kiểm tra dữ liệu...</div>
+    <div class="row">
+      <input id="q" type="search" placeholder="Tìm phường, đường, mã căn..." oninput="render()" style="flex:1; min-width:160px;" />
+      <select id="ward" onchange="render()">
+        <option value="">Tất cả phường</option>
+      </select>
+      <select id="tier" onchange="render()">
         <option value="">Tất cả hạng</option>
         <option>Thơm</option><option>Ngon</option><option>Ok</option><option>Khoai</option><option>Khét</option>
       </select>
     </div>
   </header>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Mã</th>
-          <th>Tiêu đề / Địa chỉ</th>
-          <th>Phường</th>
-          <th>Giá</th>
-          <th>Diện tích</th>
-          <th>Đường</th>
-          <th>Điểm</th>
-          <th>Hạng</th>
-          <th>Ghi chú điện thoại</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
-
-  <div class="pager">
-    <button class="sec" onclick="prevPage()">← Trước</button>
-    <span id="pageInfo">Trang 1/1</span>
-    <button class="sec" onclick="nextPage()">Sau →</button>
-  </div>
+  <div class="list" id="list"></div>
 
   <script>
-    const DATA_KEY = "bachnavy_crm_web_v3";
+    const DATA_KEY = "bachnavy_crm_data_v2";
     const NOTE_KEY = "bachnavy_crm_notes_v2";
-    const PAGE_SIZE = 100;
-    let page = 1;
     let db = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
     let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}");
-    let lastFilteredCount = 0;
 
     async function syncData() {
       const btn = document.getElementById("btnSync");
       btn.textContent = "Đang tải...";
       try {
         const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error("Chưa có data.json (HTTP " + res.status + ")");
         db = await res.json();
         localStorage.setItem(DATA_KEY, JSON.stringify(db));
         populateWards();
-        page = 1;
         render();
       } catch (e) {
-        document.getElementById("meta").textContent = "Lỗi tải data.json: " + e.message;
+        document.getElementById("meta").textContent = "Chưa có data.json — xem tạm cache nếu có";
+        render();
       } finally {
         btn.textContent = "Cập nhật data";
       }
@@ -105,78 +70,64 @@
 
     function populateWards() {
       const sel = document.getElementById("ward");
-      const cur = sel.value;
-      const wards = [...new Set(((db && db.items) || []).map(x => String(x.ward || "").trim()).filter(Boolean))].sort();
+      const current = sel.value;
+      const wards = [...new Set(((db && db.items) || []).map(x => (x.ward || "").trim()).filter(Boolean))].sort();
       sel.innerHTML = '<option value="">Tất cả phường</option>' + wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
-      if (wards.includes(cur)) sel.value = cur;
+      if (wards.includes(current)) sel.value = current;
     }
 
-    function tierClass(t) {
-      t = String(t || "").toLowerCase();
-      if (t.includes("thơm") || t.includes("thom")) return "t-thom";
-      if (t.includes("ngon")) return "t-ngon";
-      if (t.includes("ok")) return "t-ok";
-      if (t.includes("khoai")) return "t-khoai";
-      if (t.includes("khét") || t.includes("khet")) return "t-khet";
-      return "";
+    function saveNote(id, val) {
+      notes[id] = val;
+      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
     }
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function saveNote(id, v) {
-      notes[id] = v;
-      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
-    }
-
-    function prevPage() { if (page > 1) { page--; render(); window.scrollTo(0,0); } }
-    function nextPage() { if (page * PAGE_SIZE < lastFilteredCount) { page++; render(); window.scrollTo(0,0); } }
-
     function render() {
       const meta = document.getElementById("meta");
-      const tbody = document.getElementById("tbody");
+      const list = document.getElementById("list");
       const items = (db && db.items) || [];
+
       if (!db) {
-        meta.textContent = "Chưa có dữ liệu — bấm Cập nhật data";
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;">Chưa có dữ liệu</td></tr>';
+        meta.textContent = "Chưa có dữ liệu — bấm Cập nhật data sau khi đẩy data.json";
+        list.innerHTML = '<div class="empty">Chưa có căn nào.</div>';
         return;
       }
+
+      meta.textContent = `${items.length} căn • Cập nhật: ${esc(db.updated_at || "")}`;
       const q = document.getElementById("q").value.trim().toLowerCase();
       const ward = document.getElementById("ward").value;
       const tier = document.getElementById("tier").value;
 
       const filtered = items.filter(it => {
-        if (ward && String(it.ward || "").trim() !== ward) return false;
-        if (tier && String(it.tier || "").trim() !== tier) return false;
+        if (ward && (it.ward || "").trim() !== ward) return false;
+        if (tier && (it.tier || "").trim() !== tier) return false;
         if (!q) return true;
         return JSON.stringify(it).toLowerCase().includes(q);
       });
 
-      lastFilteredCount = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-      if (page > totalPages) page = totalPages;
-      const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">Không có căn khớp bộ lọc.</div>';
+        return;
+      }
 
-      meta.textContent = `${filtered.length}/${items.length} căn • Cập nhật: ${esc(db.updated_at || "")}`;
-      document.getElementById("pageInfo").textContent = `Trang ${page}/${totalPages}`;
-
-      tbody.innerHTML = slice.map((it, i) => {
-        const id = String(it.id ?? i);
-        const stt = (page - 1) * PAGE_SIZE + i + 1;
+      list.innerHTML = filtered.map((it, idx) => {
+        const id = String(it.id ?? idx);
+        const scoreText = (it.score !== undefined && it.score !== null && it.score !== "") ? ` • ${esc(it.score)}đ` : "";
         return `
-          <tr>
-            <td>${stt}</td>
-            <td><b>${esc(id)}</b></td>
-            <td style="min-width:220px;">${esc(it.title || "")}</td>
-            <td>${esc(it.ward || "")}</td>
-            <td style="white-space:nowrap;"><b>${esc(it.price || "-")}</b></td>
-            <td style="white-space:nowrap;">${esc(it.area || "-")}</td>
-            <td style="white-space:nowrap;">${esc(it.street_width || "-")}</td>
-            <td><b>${esc(it.score ?? "-")}</b></td>
-            <td><span class="badge ${tierClass(it.tier)}">${esc(it.tier || "-")}</span></td>
-            <td><input class="note-in" value="${esc(notes[id] || "")}" placeholder="Ghi chú..." oninput="saveNote('${esc(id)}', this.value)" /></td>
-          </tr>
+          <div class="card">
+            <div class="title">${esc(it.title || id)}</div>
+            <div>
+              <span class="badge">${esc(it.tier || "Chưa chấm")}${scoreText}</span>
+              ${it.ward ? `<span class="badge badge-ward">${esc(it.ward)}</span>` : ""}
+            </div>
+            <div class="info">
+              Giá: <b>${esc(it.price || "-")}</b> • DT: ${esc(it.area || "-")} • Đường: ${esc(it.street_width || "-")}
+            </div>
+            <textarea rows="2" placeholder="Ghi chú khảo sát (lưu riêng trên điện thoại)..." oninput="saveNote('${esc(id)}', this.value)">${esc(notes[id] || "")}</textarea>
+          </div>
         `;
       }).join("");
     }
