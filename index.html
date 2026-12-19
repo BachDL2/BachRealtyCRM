@@ -1,80 +1,241 @@
-@echo off
-chcp 65001 >nul
-cd /d "D:\BachRealty"
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý BachNavy CRM</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { position: sticky; top: 0; z-index: 30; background: #0f172a; color: #fff; padding: 10px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-size: 16px; font-weight: 800; }
+    .meta { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .controls { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    input, select, button { padding: 7px 9px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; }
+    input, select { background: #fff; color: #0f172a; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; }
+    button.sec { background: #334155; }
+    .wrap { width: 100%; overflow-x: auto; background: #fff; }
+    table { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: 12.5px; }
+    thead th { position: sticky; top: 0; background: #e2e8f0; color: #0f172a; text-align: left; padding: 8px 9px; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
+    tbody td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    tbody tr:hover { background: #eff6ff; cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .t-thom { background: #dcfce7; color: #166534; }
+    .t-ngon { background: #dbeafe; color: #1e40af; }
+    .t-ok { background: #fef9c3; color: #854d0e; }
+    .t-khoai { background: #ffedd5; color: #9a3412; }
+    .t-khet { background: #fee2e2; color: #991b1b; }
+    .note-in { width: 170px; padding: 4px 6px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .pager { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 12px; background: #fff; border-top: 1px solid #e2e8f0; font-size: 13px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 60; padding: 14px; align-items: center; justify-content: center; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 640px; max-height: 86vh; overflow: auto; padding: 16px; }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal pre { background: #f8fafc; padding: 10px; border-radius: 8px; white-space: pre-wrap; font-size: 12px; border: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <div class="brand">Quản lý BachNavy CRM</div>
+        <div class="meta" id="meta">Đang tải...</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="sec" onclick="exportNotes()">Xuất ghi chú</button>
+        <button id="btnSync" onclick="syncData()">Cập nhật data</button>
+      </div>
+    </div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Tìm đường, phường, mã nguồn, loại hình..." oninput="page=1;render()" style="flex:1;min-width:170px;" />
+      <select id="ward" onchange="page=1;render()"><option value="">Tất cả phường</option></select>
+      <select id="tier" onchange="page=1;render()">
+        <option value="">Tất cả hạng</option>
+        <option>Thơm</option><option>Ngon</option><option>Ok</option><option>Khoai</option><option>Khét</option>
+      </select>
+      <select id="status" onchange="page=1;render()"><option value="">Tất cả trạng thái</option></select>
+    </div>
+  </header>
 
-set "REPO_URL=https://github.com/BachDL2/BachRealtyCRM.git"
-set "STAGE_DIR=D:\BachRealty\_pages_sync"
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Mã</th>
+          <th>Tiêu đề</th>
+          <th>Phường / Quận</th>
+          <th>Giá (tỷ)</th>
+          <th>DT</th>
+          <th>Ngõ/Hẻm</th>
+          <th>Pháp lý</th>
+          <th>Điểm</th>
+          <th>Hạng</th>
+          <th>Trạng thái</th>
+          <th>Ghi chú ĐT</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
 
-if not exist "%STAGE_DIR%" mkdir "%STAGE_DIR%"
+  <div class="pager">
+    <button class="sec" onclick="prevPage()">← Trước</button>
+    <span id="pageInfo">Trang 1/1</span>
+    <button class="sec" onclick="nextPage()">Sau →</button>
+  </div>
 
-echo [1/3] Xuat bachnavy_items tu bachnavy_crm_v2.db...
-set "PY_TMP=%TEMP%\bn_export_items.py"
-(
-echo import json, sqlite3
-echo from datetime import datetime
-echo con = sqlite3.connect("bachnavy_crm_v2.db"^)
-echo con.row_factory = sqlite3.Row
-echo cols = [r[1] for r in con.execute("PRAGMA table_info(bachnavy_items)"^)]
-echo want = [
-echo     "id", "ma_nguon", "tieu_de", "gia_ty", "gia_chao", "gia_m2",
-echo     "dt_dat", "mat_tien", "chieu_sau", "so_tang", "phuong", "quan",
-echo     "duong", "ngo_hem", "phap_ly", "loai_hinh", "trich_thuong",
-echo     "loai_nguon", "trang_thai", "ghi_chu", "url_nguon", "diem",
-echo     "phan_loai", "chi_tiet_diem", "updated_at", "ghi_chu_khao_sat",
-echo     "tieu_chi_thuc_trang", "gmaps_ket_qua"
-echo ]
-echo sel = [c for c in want if c in cols]
-echo sql = "SELECT " + ", ".join(sel^) + " FROM bachnavy_items ORDER BY COALESCE(diem, -1^) DESC, id DESC"
-echo rows = [dict(r^) for r in con.execute(sql^)]
-echo con.close(^)
-echo items = []
-echo for r in rows:
-echo     dt = r.get("dt_dat"^)
-echo     mt = r.get("mat_tien"^)
-echo     cs = r.get("chieu_sau"^)
-echo     if dt:
-echo         area_txt = f"{dt}m2"
-echo     elif mt and cs:
-echo         area_txt = f"{mt}x{cs}"
-echo     else:
-echo         area_txt = "-"
-echo     r["area_display"] = area_txt
-echo     items.append(r^)
-echo payload = {
-echo     "version": datetime.now(^).strftime("%%Y%%m%%d_%%H%%M%%S"^),
-echo     "updated_at": datetime.now(^).strftime("%%d/%%m/%%Y %%H:%%M"^),
-echo     "source": "bachnavy_crm_v2.db:bachnavy_items",
-echo     "count": len(items^),
-echo     "items": items
-echo }
-echo open(r"D:\BachRealty\_pages_sync\data.json", "w", encoding="utf-8"^).write(
-echo     json.dumps(payload, ensure_ascii=False, indent=2^)
-echo ^)
-echo print("OK:", len(items^), "items bachnavy_items"^)
-) > "%PY_TMP%"
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modalBox"></div>
+  </div>
 
-python "%PY_TMP%" || goto :err
+  <script>
+    const DATA_KEY = "bachnavy_items_cache_v1";
+    const NOTE_KEY = "bachnavy_items_notes_v1";
+    const PAGE_SIZE = 100;
+    let page = 1;
+    let db = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
+    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}");
+    let filtered = [];
 
-echo [2/3] Dong bo Git va day len BachDL2/BachRealtyCRM...
-pushd "%STAGE_DIR%"
-if not exist ".git" (
-  git init -b main
-  git remote add origin "%REPO_URL%"
-)
-git config user.name "BachDL2"
-git config user.email "bachdl2@users.noreply.github.com"
-git fetch origin main >nul 2>&1
-git checkout origin/main -- index.html >nul 2>&1
-git add data.json index.html
-git commit -m "Sync BachNavy items %date% %time%"
-git push -u origin main
-popd
+    async function syncData() {
+      const btn = document.getElementById("btnSync");
+      btn.textContent = "Đang tải...";
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        db = await res.json();
+        localStorage.setItem(DATA_KEY, JSON.stringify(db));
+        populateFilters();
+        page = 1;
+        render();
+      } catch (e) {
+        document.getElementById("meta").textContent = "Lỗi tải data.json: " + e.message;
+      } finally {
+        btn.textContent = "Cập nhật data";
+      }
+    }
 
-echo [3/3] Xong! Doi 1-2 phut roi mo https://bachdl2.github.io/BachRealtyCRM/
-pause
-exit /b 0
+    function populateFilters() {
+      const items = (db && db.items) || [];
+      const wSel = document.getElementById("ward");
+      const sSel = document.getElementById("status");
+      const curW = wSel.value, curS = sSel.value;
+      const wards = [...new Set(items.map(x => String(x.phuong || "").trim()).filter(Boolean))].sort();
+      const statuses = [...new Set(items.map(x => String(x.trang_thai || "").trim()).filter(Boolean))].sort();
+      wSel.innerHTML = '<option value="">Tất cả phường</option>' + wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
+      sSel.innerHTML = '<option value="">Tất cả trạng thái</option>' + statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      if (wards.includes(curW)) wSel.value = curW;
+      if (statuses.includes(curS)) sSel.value = curS;
+    }
 
-:err
-echo Loi khi xuat bachnavy_items!
-pause
-exit /b 1
+    function tierClass(t) {
+      t = String(t || "").toLowerCase();
+      if (t.includes("thơm") || t.includes("thom")) return "t-thom";
+      if (t.includes("ngon")) return "t-ngon";
+      if (t.includes("ok")) return "t-ok";
+      if (t.includes("khoai")) return "t-khoai";
+      if (t.includes("khét") || t.includes("khet")) return "t-khet";
+      return "";
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function saveNote(id, v) {
+      notes[id] = v;
+      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+    }
+
+    function exportNotes() {
+      const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bachnavy_notes_mobile.json";
+      a.click();
+    }
+
+    function openDetail(idx) {
+      const it = filtered[idx];
+      if (!it) return;
+      const id = String(it.id);
+      const box = document.getElementById("modalBox");
+      box.innerHTML = `
+        <h3>${esc(it.tieu_de || ("Mã #" + id))}</h3>
+        <div style="font-size:13px;color:#475569;margin-bottom:8px;">
+          <b>Điểm:</b> ${esc(it.diem ?? "-")} • <b>Hạng:</b> ${esc(it.phan_loai || "-")} • <b>Giá:</b> ${esc(it.gia_ty ?? "-")} tỷ • <b>DT:</b> ${esc(it.area_display || "-")}
+        </div>
+        <div style="font-size:13px;margin-bottom:8px;"><b>Phường/Quận:</b> ${esc(it.phuong || "")} - ${esc(it.quan || "")} • <b>Đường:</b> ${esc(it.duong || "")} • <b>Pháp lý:</b> ${esc(it.phap_ly || "")}</div>
+        ${it.chi_tiet_diem ? `<div><b>Chi tiết điểm:</b><pre>${esc(it.chi_tiet_diem)}</pre></div>` : ""}
+        ${it.ghi_chu ? `<div><b>Ghi chú gốc:</b><pre>${esc(it.ghi_chu)}</pre></div>` : ""}
+        ${it.gmaps_ket_qua ? `<div><b>Google Maps:</b><pre>${esc(it.gmaps_ket_qua)}</pre></div>` : ""}
+        <div style="margin-top:10px;text-align:right;">
+          <button class="sec" onclick="closeModal()">Đóng</button>
+        </div>
+      `;
+      document.getElementById("modalBg").style.display = "flex";
+    }
+
+    function closeModal() { document.getElementById("modalBg").style.display = "none"; }
+    function prevPage() { if (page > 1) { page--; render(); window.scrollTo(0,0); } }
+    function nextPage() { if (page * PAGE_SIZE < filtered.length) { page++; render(); window.scrollTo(0,0); } }
+
+    function render() {
+      const items = (db && db.items) || [];
+      const meta = document.getElementById("meta");
+      const tbody = document.getElementById("tbody");
+      if (!db) {
+        meta.textContent = "Chưa có dữ liệu — bấm Cập nhật data";
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;">Chưa có dữ liệu</td></tr>';
+        return;
+      }
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const ward = document.getElementById("ward").value;
+      const tier = document.getElementById("tier").value;
+      const status = document.getElementById("status").value;
+
+      filtered = items.filter(it => {
+        if (ward && String(it.phuong || "").trim() !== ward) return false;
+        if (tier && String(it.phan_loai || "").trim() !== tier) return false;
+        if (status && String(it.trang_thai || "").trim() !== status) return false;
+        if (!q) return true;
+        return JSON.stringify(it).toLowerCase().includes(q);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (page > totalPages) page = totalPages;
+      const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+      meta.textContent = `${filtered.length}/${items.length} căn (bachnavy_items) • Cập nhật: ${esc(db.updated_at || "")}`;
+      document.getElementById("pageInfo").textContent = `Trang ${page}/${totalPages}`;
+
+      tbody.innerHTML = slice.map((it, i) => {
+        const gIdx = (page - 1) * PAGE_SIZE + i;
+        const id = String(it.id ?? gIdx);
+        return `
+          <tr onclick="openDetail(${gIdx})">
+            <td>${gIdx + 1}</td>
+            <td><b>${esc(it.ma_nguon || id)}</b></td>
+            <td style="min-width:220px;">${esc(it.tieu_de || "")}</td>
+            <td>${esc(it.phuong || "")}${it.quan ? ` / ${esc(it.quan)}` : ""}</td>
+            <td style="white-space:nowrap;"><b>${esc(it.gia_ty ?? "-")}</b></td>
+            <td style="white-space:nowrap;">${esc(it.area_display || "-")}</td>
+            <td>${esc(it.ngo_hem || it.duong || "-")}</td>
+            <td>${esc(it.phap_ly || "-")}</td>
+            <td><b>${esc(it.diem ?? "-")}</b></td>
+            <td><span class="badge ${tierClass(it.phan_loai)}">${esc(it.phan_loai || "-")}</span></td>
+            <td>${esc(it.trang_thai || "-")}</td>
+            <td onclick="event.stopPropagation()"><input class="note-in" value="${esc(notes[id] || "")}" placeholder="Ghi chú..." oninput="saveNote('${esc(id)}', this.value)" /></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    populateFilters();
+    render();
+    syncData();
+  </script>
+</body>
+</html>
