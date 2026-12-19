@@ -1,0 +1,17 @@
+{
+  "version": "init",
+  "updated_at": "19/12/2026",
+  "count": 1,
+  "items": [
+    {
+      "id": "BN-001",
+      "title": "Nhà phố hẻm xe hơi Tân Bình",
+      "ward": "Phường 12",
+      "price": "8.5 tỷ",
+      "area": "5x16m",
+      "street_width": "8m",
+      "score": 86,
+      "tier": "Thơm"
+    }
+  ]
+}
