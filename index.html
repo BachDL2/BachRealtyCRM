@@ -1,140 +1,80 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BachNavy CRM Mobile</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
-    header { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 12px; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .meta { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
-    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-    input, select, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
-    input, select { background: #fff; color: #0f172a; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; }
-    .list { padding: 12px; display: grid; gap: 10px; }
-    .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-right: 6px; background: #e0f2fe; color: #0369a1; }
-    .badge-ward { background: #dcfce7; color: #166534; }
-    .info { font-size: 13px; color: #475569; margin: 8px 0 6px; line-height: 1.45; }
-    textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit; }
-    .empty { text-align: center; padding: 28px 12px; color: #64748b; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="top">
-      <strong>BachNavy CRM</strong>
-      <button id="btnSync" onclick="syncData()">Cập nhật data</button>
-    </div>
-    <div class="meta" id="meta">Đang kiểm tra dữ liệu...</div>
-    <div class="row">
-      <input id="q" type="search" placeholder="Tìm phường, đường, mã căn..." oninput="render()" style="flex:1; min-width:160px;" />
-      <select id="ward" onchange="render()">
-        <option value="">Tất cả phường</option>
-      </select>
-      <select id="tier" onchange="render()">
-        <option value="">Tất cả hạng</option>
-        <option>Thơm</option><option>Ngon</option><option>Ok</option><option>Khoai</option><option>Khét</option>
-      </select>
-    </div>
-  </header>
+@echo off
+chcp 65001 >nul
+cd /d "D:\BachRealty"
 
-  <div class="list" id="list"></div>
+set "REPO_URL=https://github.com/BachDL2/BachRealtyCRM.git"
+set "STAGE_DIR=D:\BachRealty\_pages_sync"
 
-  <script>
-    const DATA_KEY = "bachnavy_crm_data_v2";
-    const NOTE_KEY = "bachnavy_crm_notes_v2";
-    let db = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
-    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}");
+if not exist "%STAGE_DIR%" mkdir "%STAGE_DIR%"
 
-    async function syncData() {
-      const btn = document.getElementById("btnSync");
-      btn.textContent = "Đang tải...";
-      try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("Chưa có data.json (HTTP " + res.status + ")");
-        db = await res.json();
-        localStorage.setItem(DATA_KEY, JSON.stringify(db));
-        populateWards();
-        render();
-      } catch (e) {
-        document.getElementById("meta").textContent = "Chưa có data.json — xem tạm cache nếu có";
-        render();
-      } finally {
-        btn.textContent = "Cập nhật data";
-      }
-    }
+echo [1/3] Xuat bachnavy_items tu bachnavy_crm_v2.db...
+set "PY_TMP=%TEMP%\bn_export_items.py"
+(
+echo import json, sqlite3
+echo from datetime import datetime
+echo con = sqlite3.connect("bachnavy_crm_v2.db"^)
+echo con.row_factory = sqlite3.Row
+echo cols = [r[1] for r in con.execute("PRAGMA table_info(bachnavy_items)"^)]
+echo want = [
+echo     "id", "ma_nguon", "tieu_de", "gia_ty", "gia_chao", "gia_m2",
+echo     "dt_dat", "mat_tien", "chieu_sau", "so_tang", "phuong", "quan",
+echo     "duong", "ngo_hem", "phap_ly", "loai_hinh", "trich_thuong",
+echo     "loai_nguon", "trang_thai", "ghi_chu", "url_nguon", "diem",
+echo     "phan_loai", "chi_tiet_diem", "updated_at", "ghi_chu_khao_sat",
+echo     "tieu_chi_thuc_trang", "gmaps_ket_qua"
+echo ]
+echo sel = [c for c in want if c in cols]
+echo sql = "SELECT " + ", ".join(sel^) + " FROM bachnavy_items ORDER BY COALESCE(diem, -1^) DESC, id DESC"
+echo rows = [dict(r^) for r in con.execute(sql^)]
+echo con.close(^)
+echo items = []
+echo for r in rows:
+echo     dt = r.get("dt_dat"^)
+echo     mt = r.get("mat_tien"^)
+echo     cs = r.get("chieu_sau"^)
+echo     if dt:
+echo         area_txt = f"{dt}m2"
+echo     elif mt and cs:
+echo         area_txt = f"{mt}x{cs}"
+echo     else:
+echo         area_txt = "-"
+echo     r["area_display"] = area_txt
+echo     items.append(r^)
+echo payload = {
+echo     "version": datetime.now(^).strftime("%%Y%%m%%d_%%H%%M%%S"^),
+echo     "updated_at": datetime.now(^).strftime("%%d/%%m/%%Y %%H:%%M"^),
+echo     "source": "bachnavy_crm_v2.db:bachnavy_items",
+echo     "count": len(items^),
+echo     "items": items
+echo }
+echo open(r"D:\BachRealty\_pages_sync\data.json", "w", encoding="utf-8"^).write(
+echo     json.dumps(payload, ensure_ascii=False, indent=2^)
+echo ^)
+echo print("OK:", len(items^), "items bachnavy_items"^)
+) > "%PY_TMP%"
 
-    function populateWards() {
-      const sel = document.getElementById("ward");
-      const current = sel.value;
-      const wards = [...new Set(((db && db.items) || []).map(x => (x.ward || "").trim()).filter(Boolean))].sort();
-      sel.innerHTML = '<option value="">Tất cả phường</option>' + wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
-      if (wards.includes(current)) sel.value = current;
-    }
+python "%PY_TMP%" || goto :err
 
-    function saveNote(id, val) {
-      notes[id] = val;
-      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
-    }
+echo [2/3] Dong bo Git va day len BachDL2/BachRealtyCRM...
+pushd "%STAGE_DIR%"
+if not exist ".git" (
+  git init -b main
+  git remote add origin "%REPO_URL%"
+)
+git config user.name "BachDL2"
+git config user.email "bachdl2@users.noreply.github.com"
+git fetch origin main >nul 2>&1
+git checkout origin/main -- index.html >nul 2>&1
+git add data.json index.html
+git commit -m "Sync BachNavy items %date% %time%"
+git push -u origin main
+popd
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
+echo [3/3] Xong! Doi 1-2 phut roi mo https://bachdl2.github.io/BachRealtyCRM/
+pause
+exit /b 0
 
-    function render() {
-      const meta = document.getElementById("meta");
-      const list = document.getElementById("list");
-      const items = (db && db.items) || [];
-
-      if (!db) {
-        meta.textContent = "Chưa có dữ liệu — bấm Cập nhật data sau khi đẩy data.json";
-        list.innerHTML = '<div class="empty">Chưa có căn nào.</div>';
-        return;
-      }
-
-      meta.textContent = `${items.length} căn • Cập nhật: ${esc(db.updated_at || "")}`;
-      const q = document.getElementById("q").value.trim().toLowerCase();
-      const ward = document.getElementById("ward").value;
-      const tier = document.getElementById("tier").value;
-
-      const filtered = items.filter(it => {
-        if (ward && (it.ward || "").trim() !== ward) return false;
-        if (tier && (it.tier || "").trim() !== tier) return false;
-        if (!q) return true;
-        return JSON.stringify(it).toLowerCase().includes(q);
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = '<div class="empty">Không có căn khớp bộ lọc.</div>';
-        return;
-      }
-
-      list.innerHTML = filtered.map((it, idx) => {
-        const id = String(it.id ?? idx);
-        const scoreText = (it.score !== undefined && it.score !== null && it.score !== "") ? ` • ${esc(it.score)}đ` : "";
-        return `
-          <div class="card">
-            <div class="title">${esc(it.title || id)}</div>
-            <div>
-              <span class="badge">${esc(it.tier || "Chưa chấm")}${scoreText}</span>
-              ${it.ward ? `<span class="badge badge-ward">${esc(it.ward)}</span>` : ""}
-            </div>
-            <div class="info">
-              Giá: <b>${esc(it.price || "-")}</b> • DT: ${esc(it.area || "-")} • Đường: ${esc(it.street_width || "-")}
-            </div>
-            <textarea rows="2" placeholder="Ghi chú khảo sát (lưu riêng trên điện thoại)..." oninput="saveNote('${esc(id)}', this.value)">${esc(notes[id] || "")}</textarea>
-          </div>
-        `;
-      }).join("");
-    }
-
-    populateWards();
-    render();
-    syncData();
-  </script>
-</body>
-</html>
+:err
+echo Loi khi xuat bachnavy_items!
+pause
+exit /b 1
