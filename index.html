@@ -161,6 +161,7 @@
       { key: "phan_loai", label: "Hạng", type: "tier" },
       { key: "maps", label: "Maps", type: "none" },
       { key: "source_link", label: "Link gốc", type: "none" },
+      { key: "images", label: "Hình ảnh", type: "none" },
       { key: "post", label: "Đăng tin", type: "none" },
       { key: "survey", label: "Khảo sát / Thực trạng", type: "text" }
     ];
@@ -662,6 +663,27 @@
       document.getElementById("modalBg").style.display = "flex";
     }
 
+    async function openImagesModal(idx) {
+      const it = filtered[idx];
+      if (!it) return;
+      const code = String(it.ma_nguon || it.id || "").trim();
+      let imgs = Array.isArray(it.images) ? it.images.slice() : [];
+      if (!imgs.length && code) {
+        try {
+          const r = await fetch(`/api/bachnavy/media/list?code=${encodeURIComponent(code)}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && Array.isArray(d.images)) imgs = d.images;
+          }
+        } catch (_) {}
+      }
+      const box = document.getElementById("modalBox");
+      const grid = imgs.length
+        ? imgs.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:block;"><img src="${esc(u)}" loading="lazy" style="width:100%;height:140px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;" /></a>`).join("")
+        : `<div style="color:#64748b;padding:14px 0;">Chưa tìm thấy ảnh cho mã <b>${esc(code)}</b>.</div>`;
+      box.innerHTML = `<h3>Hình ảnh: ${esc(code)} (${imgs.length} ảnh)</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px;">${grid}</div><div style="margin-top:12px;text-align:right;"><button class="sec" onclick="closeModal()">Đóng</button></div>`;
+      document.getElementById("modalBg").style.display = "flex";
+    }
     function closeModal() { document.getElementById("modalBg").style.display = "none"; }
     function prevPage() { if (page > 1) { page--; render(); window.scrollTo(0,0); } }
     function nextPage() { if (page * PAGE_SIZE < filtered.length) { page++; render(); window.scrollTo(0,0); } }
@@ -684,6 +706,13 @@
         case "phan_loai": return `<td class="score-cell" onclick="event.stopPropagation();openScoreDetail(${gIdx})"><span class="badge ${tierClass(it.phan_loai)}">${esc(it.phan_loai || "-")}</span></td>`;
         case "maps": return `<td onclick="event.stopPropagation()"><a class="map-link" href="${esc(mapsUrl(it))}" target="_blank" rel="noopener">Mở Maps</a></td>`;
         case "source_link": return `<td onclick="event.stopPropagation()">${src ? `<a class="src-link" href="${esc(src)}" target="_blank" rel="noopener">Link gốc</a>` : "-"}</td>`;
+        case "images": {
+          const imgs = Array.isArray(it.images) ? it.images : [];
+          const label = imgs.length ? `Xem (${imgs.length})` : "Xem ảnh";
+          return `<td onclick="event.stopPropagation()" style="white-space:nowrap;">
+            <button type="button" class="map-link" style="border:none;cursor:pointer;" onclick="openImagesModal(${gIdx})">${label}</button>
+          </td>`;
+        }
         case "post": return `<td onclick="event.stopPropagation()"><button class="post-btn" onclick="openPostModal(${gIdx})">Đăng tin</button></td>`;
         case "survey": return `
           <td onclick="event.stopPropagation()">
