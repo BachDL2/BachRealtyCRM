@@ -1,5 +1,4 @@
-@'
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -1208,9 +1207,13 @@
         }
         case "source_link": return `<td onclick="event.stopPropagation()">${src ? `<a class="src-link" href="${esc(src)}" target="_blank" rel="noopener">Link gốc</a>` : "-"}</td>`;
         case "images": {
-          const imgs = Array.isArray(it.images) ? it.images : [];
-          return `<td onclick="event.stopPropagation()" style="white-space:nowrap;"><button type="button" class="map-link" style="border:none;cursor:pointer;" onclick="openImagesModal(${gIdx})">${imgs.length ? `Xem (${imgs.length})` : "Xem ảnh"}</button></td>`;
-        }
+                        const imgs = Array.isArray(it.images) ? it.images : [];
+                        const count = imgs.length || Number(it.media_count) || 0;
+                        if (count > 0) {
+                            return `<td onclick="event.stopPropagation()" style="white-space:nowrap;"><button type="button" class="map-link" style="border:none;cursor:pointer;" onclick="openImagesModal(${gIdx})">Xem ảnh (${count})</button></td>`;
+                        }
+                        return `<td onclick="event.stopPropagation()" style="white-space:nowrap;color:#94a3b8;font-size:12px;">Chưa có ảnh</td>`;
+                    }
         case "post": return `<td onclick="event.stopPropagation()"><button class="post-btn" onclick="openPostModal(${gIdx})">Đăng tin</button></td>`;
         case "manager": return `<td class="owner-cell" onclick="event.stopPropagation()">${renderManagerCell(it, id)}</td>`;
         case "survey": return `<td onclick="event.stopPropagation()"><button id="surveyBtn_${esc(id)}" class="survey-btn ${curNote ? "has-data" : ""}" onclick="openSurveyModal(${gIdx})">${curNote ? "Đã khảo sát / Sửa" : "+ Check thực trạng"}</button><div id="surveyPrev_${esc(id)}" class="survey-preview">${esc(curNote)}</div></td>`;
@@ -1305,3 +1308,4 @@ Set-Location "D:\BachRealty\_pages_sync"
 git add index.html
 git commit -m "Rebuild index.html: fix CSS *, closeModal, va cot Hinh anh"
 git push
+
