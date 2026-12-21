@@ -1,39 +1,81 @@
+@'
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Quản lý BachNavy CRM</title>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
-    header { position: sticky; top: 0; z-index: 30; background: #0f172a; color: #fff; padding: 10px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { font-size: 16px; font-weight: 800; }
-    .meta { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
-    .controls { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, button, textarea { padding: 7px 9px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit; }
-    input, select, textarea { background: #fff; color: #0f172a; }
-    .num-in { width: 88px; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 64px; }
+
+    header { position: sticky; top: 0; z-index: 30; background: #0f172a; color: #fff; padding: 10px 12px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.22); }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .brand-wrap { min-width: 0; flex: 1; }
+    .brand { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+    .meta { font-size: 11.5px; color: #94a3b8; margin-top: 3px; line-height: 1.3; }
+    .top-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .top-actions button { padding: 6px 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; align-items: center; }
+    .controls .full { grid-column: 1 / -1; }
+    .range-box { display: flex; align-items: center; gap: 4px; background: #1e293b; border: 1px solid #334155; border-radius: 7px; padding: 3px 6px; }
+    .range-box .lbl { font-size: 11px; color: #cbd5e1; white-space: nowrap; font-weight: 600; }
+    .range-box input { width: 100%; min-width: 0; padding: 4px 6px; border: none; border-radius: 5px; font-size: 12.5px; background: #fff; color: #0f172a; }
+
+    input, select, button, textarea { padding: 7px 9px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit; }
+    input, select, textarea { background: #fff; color: #0f172a; width: 100%; min-width: 0; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; width: auto; }
     button.sec { background: #334155; }
-    button.ghost { background: #1e293b; border: 1px solid #475569; }
+    button.ghost { background: #1e293b; border: 1px solid #475569; color: #f8fafc; }
+    button.warn { background: #d97706; color: #fff; }
+    button.danger { background: #dc2626; color: #fff; }
+    button.success { background: #16a34a; color: #fff; }
+
+    @keyframes routeAlertPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9), 0 0 10px rgba(245, 158, 11, 0.75); transform: scale(1); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0), 0 0 18px rgba(239, 68, 68, 0.95); transform: scale(1.03); }
+    }
+    button.route-alert {
+      background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+      color: #fff !important;
+      border: 1px solid #fef08a !important;
+      animation: routeAlertPulse 1.25s infinite;
+    }
+
+    @media (min-width: 820px) {
+      .controls { grid-template-columns: 2fr 1fr 1fr 1fr 1.1fr 1.1fr 1fr; }
+      .controls .full { grid-column: auto; }
+    }
+
+    .view-bar { display: none; margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: #1e3a8a; border: 1px solid #3b82f6; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .view-bar.open { display: flex; }
+    .view-info { font-size: 12.5px; font-weight: 700; color: #fff; }
+    .view-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .view-actions button { padding: 5px 8px; font-size: 11.5px; border-radius: 6px; }
+
     .col-bar { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; }
     .col-bar.open { display: block; }
     .col-bar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: #e2e8f0; font-weight: 700; }
     .col-checks { display: flex; flex-wrap: wrap; gap: 6px; }
     .col-chk { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: #0f172a; border: 1px solid #475569; font-size: 12px; color: #f8fafc; cursor: pointer; user-select: none; }
-    .col-chk input { margin: 0; accent-color: #38bdf8; }
+    .col-chk input { margin: 0; width: auto; accent-color: #38bdf8; }
     .col-chk:has(input:checked) { background: #1d4ed8; border-color: #60a5fa; font-weight: 700; }
-    .wrap { width: 100%; overflow-x: auto; background: #fff; }
+
+    .wrap { width: 100%; overflow-x: auto; background: #fff; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    thead th { position: sticky; top: 0; background: #e2e8f0; color: #0f172a; text-align: left; padding: 8px 9px; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
+    thead th { position: sticky; top: 0; background: #e2e8f0; color: #0f172a; text-align: left; padding: 8px 8px; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
     thead th.sortable { cursor: pointer; user-select: none; }
     thead th.sortable:hover { background: #cbd5e1; }
     thead th.active-sort { background: #dbeafe; color: #1e40af; }
-    .sort-ico { font-size: 10px; margin-left: 4px; opacity: .75; }
-    tbody td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .sort-ico { font-size: 10px; margin-left: 3px; opacity: .75; }
+    tbody td { padding: 8px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     tbody tr:hover { background: #eff6ff; cursor: pointer; }
+    tbody tr.selected-row { background: #dbeafe !important; }
+    .sel-cell { width: 38px; text-align: center; padding: 6px !important; position: sticky; left: 0; background: inherit; z-index: 2; }
+    thead th.sel-th { width: 38px; text-align: center; padding: 6px !important; position: sticky; left: 0; background: #e2e8f0; z-index: 3; }
+    .row-chk { width: 18px; height: 18px; margin: 0; accent-color: #2563eb; cursor: pointer; vertical-align: middle; }
+
     .score-cell { text-decoration: underline dotted; text-underline-offset: 3px; color: #0f172a; }
     .score-cell:hover { background: #dbeafe; }
     .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -46,62 +88,127 @@
     .map-link:hover { background: #bfdbfe; }
     .src-link { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; font-weight: 700; font-size: 11.5px; text-decoration: none; white-space: nowrap; }
     .src-link:hover { background: #e2e8f0; }
+    .zalo-link { display: inline-block; padding: 2px 6px; border-radius: 5px; background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 11px; text-decoration: none; white-space: nowrap; }
+    .zalo-link:hover { background: #bae6fd; }
+    .tk-link { display: inline-block; padding: 2px 6px; border-radius: 5px; background: #ede9fe; color: #5b21b6; font-weight: 700; font-size: 11px; text-decoration: none; white-space: nowrap; }
+    .tk-link:hover { background: #ddd6fe; }
+    .qh-link { display: inline-block; padding: 2px 6px; border-radius: 5px; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 11px; text-decoration: none; white-space: nowrap; border: 1px solid #fcd34d; }
+    .qh-btn { display: inline-block; padding: 2px 6px; border-radius: 5px; background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; font-weight: 700; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .qh-btn.has-qh { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .tk-add-btn { display: inline-block; padding: 2px 6px; border-radius: 5px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-weight: 700; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .tk-add-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .tk-edit-btn { background: transparent; border: none; padding: 0 2px; font-size: 12px; color: #64748b; cursor: pointer; }
+    .tk-edit-btn:hover { color: #1d4ed8; }
+    .phone-link { color: #0f172a; font-weight: 700; text-decoration: none; }
+    .phone-link:hover { text-decoration: underline; color: #1d4ed8; }
     .survey-btn { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #e2e8f0; color: #0f172a; font-weight: 700; font-size: 11.5px; border: 1px solid #cbd5e1; cursor: pointer; white-space: nowrap; }
     .survey-btn.has-data { background: #dcfce7; border-color: #86efac; color: #166534; }
     .post-btn { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 11.5px; border: 1px solid #fcd34d; cursor: pointer; white-space: nowrap; }
     .post-btn:hover { background: #fde68a; }
     .survey-preview { font-size: 11.5px; color: #334155; margin-top: 3px; max-width: 240px; white-space: normal; line-height: 1.35; }
+    .owner-cell { min-width: 225px; white-space: nowrap; }
+    .owner-name { font-weight: 700; color: #0f172a; font-size: 12px; }
+    .owner-meta { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin: 2px 0; font-size: 11px; color: #475569; }
+    .stars { display: inline-flex; gap: 1px; align-items: center; }
+    .star-btn { background: transparent; border: none; padding: 0 1px; font-size: 15px; line-height: 1; color: #cbd5e1; cursor: pointer; }
+    .star-btn.on { color: #f59e0b; }
+    .star-btn:hover { color: #fbbf24; }
+    .star-val { font-size: 11px; color: #64748b; margin-left: 4px; font-weight: 600; }
+
     .pager { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 12px; background: #fff; border-top: 1px solid #e2e8f0; font-size: 13px; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 60; padding: 12px; align-items: center; justify-content: center; }
     .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 680px; max-height: 90vh; overflow: auto; padding: 16px; }
     .modal h3 { margin: 0 0 8px; font-size: 16px; }
     .modal pre { background: #f8fafc; padding: 10px; border-radius: 8px; white-space: pre-wrap; font-size: 12px; border: 1px solid #e2e8f0; }
-    .lbl { font-size: 12px; color: #cbd5e1; white-space: nowrap; }
     .poi-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
     .chk-wrap { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin: 8px 0; }
     .chk-group { margin-bottom: 8px; }
     .chk-g-lbl { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; cursor: pointer; user-select: none; }
-    .chip input { margin: 0; accent-color: #2563eb; }
+    .chip input { margin: 0; width: auto; accent-color: #2563eb; }
     .chip:has(input:checked) { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: 700; }
     .chk-note { width: 100%; margin-top: 8px; font-size: 13px; }
     .post-controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
     .post-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .post-tab { padding: 6px 10px; border-radius: 6px; background: #e2e8f0; color: #0f172a; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; }
     .post-tab.active { background: #2563eb; color: #fff; }
-    .post-area { width: 100%; min-height: 240px; font-size: 13px; line-height: 1.5; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; resize: vertical; }
+    .post-area { width: 100%; min-height: 220px; font-size: 13px; line-height: 1.5; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; resize: vertical; }
     .copy-ok { font-size: 12px; color: #166534; font-weight: 700; margin-left: 8px; }
+    .view-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; background: #f8fafc; }
+    .view-item-main { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+    .view-item-title { font-weight: 700; color: #0f172a; }
+    .view-item-sub { color: #475569; font-size: 11.5px; margin-top: 2px; }
+    .view-item-acts { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+    .view-item-order { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; justify-content: center; }
+    .ord-btn { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+    .ord-btn:disabled { opacity: 0.35; cursor: default; }
+    .view-item.dragging { opacity: 0.5; border: 1.5px dashed #2563eb; background: #eff6ff; }
+    .route-banner { padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; line-height: 1.35; font-weight: 600; }
+    .route-banner.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .route-banner.warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
   </style>
 </head>
 <body>
   <header>
     <div class="top">
-      <div>
+      <div class="brand-wrap">
         <div class="brand">Quản lý BachNavy CRM</div>
         <div class="meta" id="meta">Đang tải...</div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="top-actions">
         <button class="ghost" onclick="toggleColBar()">Cột</button>
         <button class="sec" onclick="resetFilters()">Xóa lọc</button>
-        <button class="sec" onclick="exportNotes()">Xuất khảo sát</button>
-        <button id="btnSync" onclick="syncData()">Cập nhật data</button>
+        <button class="sec" onclick="exportNotes()">Xuất KS</button>
+        <button class="ghost" onclick="exportOwnersTkShared()" title="Xuất file owners_tk.json">Xuất TK</button>
+        <button id="btnSync" onclick="syncData()">Cập nhật</button>
       </div>
     </div>
+
     <div class="controls">
-      <input id="q" type="search" placeholder="Tìm đường, phường, mã nguồn..." oninput="page=1;render()" style="flex:1;min-width:170px;" />
+      <input id="q" class="full" type="search" placeholder="Tìm đường, phường, mã nguồn, đầu chủ, SĐT..." oninput="page=1;render()" />
       <select id="ward" onchange="page=1;render()"><option value="">Tất cả phường</option></select>
       <select id="tier" onchange="page=1;render()">
         <option value="">Tất cả hạng</option>
         <option>Thơm</option><option>Ngon</option><option>Ok</option><option>Khoai</option><option>Khét</option>
       </select>
-      <span class="lbl">Giá (tỷ):</span>
-      <input id="priceMin" class="num-in" type="number" step="0.1" min="0" placeholder="Từ" oninput="page=1;render()" />
-      <input id="priceMax" class="num-in" type="number" step="0.1" min="0" placeholder="Đến" oninput="page=1;render()" />
-      <span class="lbl">DT (m²):</span>
-      <input id="areaMin" class="num-in" type="number" step="1" min="0" placeholder="Từ" oninput="page=1;render()" />
-      <input id="areaMax" class="num-in" type="number" step="1" min="0" placeholder="Đến" oninput="page=1;render()" />
+      <select id="roadType" onchange="page=1;render()">
+        <option value="">Mặt tiền / Hẻm</option>
+        <option value="mat_tien">Mặt tiền</option>
+        <option value="oto">Hẻm ô tô</option>
+        <option value="ba_gac">Hẻm ba gác</option>
+        <option value="xe_may">Hẻm xe máy</option>
+        <option value="hem_khac">Hẻm khác</option>
+      </select>
+      <div class="range-box">
+        <span class="lbl">Giá</span>
+        <input id="priceMin" type="number" step="0.1" min="0" placeholder="Từ" oninput="page=1;render()" />
+        <span class="lbl">-</span>
+        <input id="priceMax" type="number" step="0.1" min="0" placeholder="Đến" oninput="page=1;render()" />
+      </div>
+      <div class="range-box">
+        <span class="lbl">DT</span>
+        <input id="areaMin" type="number" step="1" min="0" placeholder="Từ" oninput="page=1;render()" />
+        <span class="lbl">-</span>
+        <input id="areaMax" type="number" step="1" min="0" placeholder="Đến" oninput="page=1;render()" />
+      </div>
+      <div class="range-box">
+        <span class="lbl">MT</span>
+        <input id="mtMin" type="number" step="0.1" min="0" placeholder="Từ" oninput="page=1;render()" />
+        <span class="lbl">-</span>
+        <input id="mtMax" type="number" step="0.1" min="0" placeholder="Đến" oninput="page=1;render()" />
+      </div>
     </div>
+
+    <div class="view-bar" id="viewBar">
+      <div class="view-info" id="viewInfo">Đã chọn 0 căn dẫn khách</div>
+      <div class="view-actions">
+        <button id="btnOnlySel" class="sec" onclick="toggleOnlySelected()">Chỉ xem đã chọn</button>
+        <button class="success" onclick="openViewingModal(true)">Danh sách dẫn khách</button>
+        <button class="danger" onclick="clearSelected()">Bỏ chọn</button>
+      </div>
+    </div>
+
     <div class="col-bar" id="colBar">
       <div class="col-bar-top">
         <span>Chọn cột hiển thị trên bảng</span>
@@ -132,21 +239,41 @@
     const DB_NAME = "BachNavyCRM_IDB";
     const STORE = "cache";
     const NOTE_KEY = "bachnavy_items_notes_v1";
-    const COL_KEY = "bachnavy_visible_cols_v2";
+    const OWNER_RATE_KEY = "bachnavy_owner_ratings_v1";
+    const OWNER_TK_KEY = "bachnavy_owner_tk_links_v1";
+    const VIEW_SEL_KEY = "bachnavy_selected_viewings_v1";
+    const VIEW_MANUAL_KEY = "bachnavy_viewing_manual_override_v1";
+    const QH_LINK_KEY = "bachnavy_qh_links_v1";
+    const QH_NOTE_KEY = "bachnavy_qh_notes_v1";
+    const COL_KEY = "bachnavy_visible_cols_v7";
     const CONTACT_NAME = "Mr Bách";
     const CONTACT_PHONE = "0982186816";
     const PAGE_SIZE = 100;
+
     let page = 1;
     let db = null;
     let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}");
+    let ownerRatings = JSON.parse(localStorage.getItem(OWNER_RATE_KEY) || "{}");
+    let ownerTkLinks = JSON.parse(localStorage.getItem(OWNER_TK_KEY) || "{}");
+    let selectedIds = JSON.parse(localStorage.getItem(VIEW_SEL_KEY) || "[]");
+    if (!Array.isArray(selectedIds)) selectedIds = [];
+    let manualOverride = localStorage.getItem(VIEW_MANUAL_KEY) === "1";
+    let qhLinks = JSON.parse(localStorage.getItem(QH_LINK_KEY) || "{}");
+    let qhNotes = JSON.parse(localStorage.getItem(QH_NOTE_KEY) || "{}");
+    let onlySelected = false;
+    let gpsCoords = null;
+    let lastOptimalIds = [];
+
     let filtered = [];
     let sortKey = "diem";
     let sortDir = "desc";
     let activePostChannel = "fb";
     let activePostStyle = "o_thuc";
     let activePostIdx = -1;
+    let dragViewIdx = -1;
 
     const COLUMNS = [
+      { key: "select", label: "Chọn", type: "none" },
       { key: "idx", label: "#", type: "none" },
       { key: "ma_nguon", label: "Mã", type: "text" },
       { key: "tieu_de", label: "Tiêu đề", type: "text" },
@@ -160,85 +287,567 @@
       { key: "diem", label: "Điểm", type: "num" },
       { key: "phan_loai", label: "Hạng", type: "tier" },
       { key: "maps", label: "Maps", type: "none" },
+      { key: "qh", label: "Quy hoạch", type: "none" },
       { key: "source_link", label: "Link gốc", type: "none" },
       { key: "images", label: "Hình ảnh", type: "none" },
       { key: "post", label: "Đăng tin", type: "none" },
+      { key: "manager", label: "Đầu chủ", type: "num" },
       { key: "survey", label: "Khảo sát / Thực trạng", type: "text" }
     ];
 
     const DEFAULT_VISIBLE = COLUMNS.reduce((acc, c) => (acc[c.key] = true, acc), {});
     let visibleCols = loadVisibleCols();
 
+    function saveSelected() {
+      try { localStorage.setItem(VIEW_SEL_KEY, JSON.stringify(selectedIds)); } catch (_) {}
+    }
+    function saveManualOverride(val) {
+      manualOverride = !!val;
+      try { localStorage.setItem(VIEW_MANUAL_KEY, manualOverride ? "1" : "0"); } catch (_) {}
+    }
+    function isSelected(id) {
+      return selectedIds.includes(String(id));
+    }
+    function toggleSelectRow(id, checked) {
+      const sid = String(id);
+      if (checked) {
+        if (!selectedIds.includes(sid)) selectedIds.push(sid);
+      } else {
+        selectedIds = selectedIds.filter(x => x !== sid);
+      }
+      saveSelected();
+      updateViewBar();
+      const tr = document.getElementById("row_" + sid);
+      if (tr) tr.classList.toggle("selected-row", checked);
+      if (onlySelected) render();
+    }
+    function toggleSelectPage(checked) {
+      const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      for (let i = 0; i < slice.length; i++) {
+        const gIdx = (page - 1) * PAGE_SIZE + i;
+        const sid = String(slice[i].id ?? gIdx);
+        if (checked) {
+          if (!selectedIds.includes(sid)) selectedIds.push(sid);
+        } else {
+          selectedIds = selectedIds.filter(x => x !== sid);
+        }
+      }
+      saveSelected();
+      render();
+    }
+    function clearSelected() {
+      selectedIds = [];
+      onlySelected = false;
+      saveManualOverride(false);
+      lastOptimalIds = [];
+      saveSelected();
+      render();
+    }
+    function toggleOnlySelected() {
+      onlySelected = !onlySelected;
+      page = 1;
+      render();
+    }
+    function updateViewBar() {
+      const bar = document.getElementById("viewBar");
+      const info = document.getElementById("viewInfo");
+      const btn = document.getElementById("btnOnlySel");
+      const cnt = selectedIds.length;
+      if (cnt > 0 || onlySelected) {
+        bar.classList.add("open");
+        info.textContent = `Đã chọn ${cnt} căn dẫn khách`;
+        btn.textContent = onlySelected ? "Hiện tất cả căn" : `Chỉ xem đã chọn (${cnt})`;
+        btn.className = onlySelected ? "warn" : "sec";
+      } else {
+        bar.classList.remove("open");
+      }
+    }
+    function getSelectedItems() {
+      const items = (db && db.items) || [];
+      const byId = new Map(items.map((it, idx) => [String(it.id ?? idx), it]));
+      return selectedIds.map(id => byId.get(String(id))).filter(Boolean);
+    }
+
+    function toValidLatLng(latRaw, lngRaw) {
+      const lat = parseFloat(String(latRaw ?? "").replace(",", "."));
+      const lng = parseFloat(String(lngRaw ?? "").replace(",", "."));
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+      if (lat === 0 && lng === 0) return null;
+      return { lat, lng };
+    }
+    function extractCoords(it) {
+      if (!it || typeof it !== "object") return null;
+      const g = parseGmaps(it);
+      const objCandidates = [
+        [g.lat ?? g.latitude ?? g.y ?? g.vi_do, g.lng ?? g.lon ?? g.longitude ?? g.x ?? g.kinh_do],
+        [it.lat ?? it.latitude ?? it.vi_do, it.lng ?? it.lon ?? it.longitude ?? it.kinh_do]
+      ];
+      for (const [a, b] of objCandidates) {
+        const c = toValidLatLng(a, b);
+        if (c) return c;
+      }
+      const nested = [it.toa_do, it.coordinates, it.vi_tri, g.toa_do, g.coordinates];
+      for (const n of nested) {
+        if (!n) continue;
+        if (Array.isArray(n) && n.length >= 2) {
+          const c1 = toValidLatLng(n[1], n[0]);
+          if (c1 && c1.lat >= 8 && c1.lat <= 24 && c1.lng >= 102 && c1.lng <= 110) return c1;
+          const c2 = toValidLatLng(n[0], n[1]);
+          if (c2) return c2;
+        } else if (typeof n === "object") {
+          const c = toValidLatLng(n.lat ?? n.latitude ?? n.y, n.lng ?? n.lon ?? n.longitude ?? n.x);
+          if (c) return c;
+        }
+      }
+      const raw = [it.gmaps_ket_qua, it.map_url, it.map_link, it.google_map, it.toa_do, it.vi_tri]
+        .map(v => typeof v === "object" ? JSON.stringify(v) : String(v || "")).join(" ");
+      const patterns = [
+        /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+        /[?&](?:q|query|ll|center|destination|sll)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i,
+        /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i,
+        /\b(10\.\d{3,8}|8\.\d{3,8}|2\d\.\d{3,8})[\s,]+(10[2-9]\.\d{3,8}|110\.\d{3,8})\b/
+      ];
+      for (const re of patterns) {
+        const m = raw.match(re);
+        if (m) {
+          const c = toValidLatLng(m[1], m[2]);
+          if (c) return c;
+        }
+      }
+      return null;
+    }
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = (b.lat - a.lat) * Math.PI / 180;
+      const dLng = (b.lng - a.lng) * Math.PI / 180;
+      const s1 = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s1), Math.sqrt(1 - s1));
+    }
+    function distanceScore(a, b) {
+      const ca = extractCoords(a);
+      const cb = extractCoords(b);
+      if (ca && cb) return haversineKm(ca, cb);
+      const wa = String(a.phuong || "").trim().toLowerCase();
+      const wb = String(b.phuong || "").trim().toLowerCase();
+      const da = String(a.duong || a.ngo_hem || "").trim().toLowerCase();
+      const dbStr = String(b.duong || b.ngo_hem || "").trim().toLowerCase();
+      if (wa && wb && wa === wb) return (da && dbStr && da === dbStr) ? 0.5 : 2.0;
+      return 8.0;
+    }
+    function computeOptimalIds(list) {
+      if (list.length <= 1) return list.map(x => String(x._sid));
+      const remaining = list.slice();
+      const ordered = [];
+      let cur = null;
+      if (gpsCoords) {
+        let bestIdx = 0, bestDist = Infinity;
+        remaining.forEach((it, idx) => {
+          const c = extractCoords(it);
+          const d = c ? haversineKm(gpsCoords, c) : 6.0;
+          if (d < bestDist) { bestDist = d; bestIdx = idx; }
+        });
+        cur = remaining.splice(bestIdx, 1)[0];
+        ordered.push(cur);
+      } else {
+        cur = remaining.shift();
+        ordered.push(cur);
+      }
+      while (remaining.length) {
+        let bestIdx = 0, bestDist = Infinity;
+        remaining.forEach((it, idx) => {
+          const d = distanceScore(cur, it);
+          if (d < bestDist) { bestDist = d; bestIdx = idx; }
+        });
+        cur = remaining.splice(bestIdx, 1)[0];
+        ordered.push(cur);
+      }
+      return ordered.map(x => String(x._sid));
+    }
+    function requestGpsOnce() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        pos => { gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; },
+        () => {},
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 120000 }
+      );
+    }
+    function getRouteStatus() {
+      const items = (db && db.items) || [];
+      const byId = new Map(items.map((it, idx) => [String(it.id ?? idx), { ...it, _sid: String(it.id ?? idx) }]));
+      const currentList = selectedIds.map(id => byId.get(String(id))).filter(Boolean);
+      const optimalIds = computeOptimalIds(currentList);
+      lastOptimalIds = optimalIds;
+      const isOptimal = currentList.length <= 1 || currentList.every((it, idx) => String(it._sid) === optimalIds[idx]);
+      return { isOptimal, optimalIds };
+    }
+    function applyOptimalOrder(showToast) {
+      const { optimalIds } = getRouteStatus();
+      if (!optimalIds.length) return;
+      selectedIds = optimalIds;
+      saveSelected();
+      saveManualOverride(false);
+      openViewingModal(false);
+      if (showToast) {
+        const st = document.getElementById("copyViewStatus");
+        if (st) { st.textContent = "Đã tự sắp xếp đường tối ưu!"; setTimeout(() => { if (st) st.textContent = ""; }, 2200); }
+      }
+    }
+    function buildRouteDestination(it) {
+      const g = parseGmaps(it);
+      if (g.map_url) {
+        const m = String(g.map_url).match(/[?&](?:q|query|destination)=([^&]+)/i);
+        if (m) return decodeURIComponent(m[1].replace(/\+/g, " "));
+      }
+      return [it.ngo_hem || it.duong, it.phuong, it.quan, "TP Hồ Chí Minh"]
+        .map(v => String(v || "").trim()).filter(Boolean).join(", ");
+    }
+    function openViewingRoute() {
+      const list = getSelectedItems();
+      if (!list.length) return;
+      const pts = list.map(buildRouteDestination).filter(Boolean);
+      if (!pts.length) { alert("Không tìm thấy địa chỉ hợp lệ để tạo lộ trình."); return; }
+      const origin = "Current+Location";
+      const destination = encodeURIComponent(pts[pts.length - 1]);
+      const waypoints = pts.length > 1 ? "&waypoints=" + pts.slice(0, -1).map(encodeURIComponent).join("|") : "";
+      window.open(`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints}&travelmode=driving`, "_blank", "noopener");
+    }
+    function buildViewingShareText(list, isOptimal) {
+      const header = isOptimal
+        ? `LỊCH XEM NHÀ (${list.length} căn - Đã tối ưu đường đi)\n`
+        : `LỊCH XEM NHÀ (${list.length} căn - Thứ tự tùy chọn của anh)\n`;
+      return header + list.map((it, i) => {
+        const id = String(it.id ?? i);
+        const loc = [it.ngo_hem || it.duong, it.phuong, it.quan].filter(Boolean).join(", ");
+        const price = it.gia_ty ? `${it.gia_ty} tỷ` : "TL";
+        const area = it.area_display || (it.dt_dat ? `${it.dt_dat}m²` : "");
+        const floors = formatFloors(it.so_tang);
+        const specs = [price, area, floors !== "-" ? floors : ""].filter(Boolean).join(" • ");
+        const ownerName = getOwnerName(it);
+        const ownerPhone = getOwnerPhone(it);
+        const note = String(notes[id] || "").trim();
+        return `${i + 1}. ${it.ma_nguon || id} | ${specs}\n   Vị trí: ${loc}\n   Maps: ${mapsUrl(it)}` +
+          (ownerName || ownerPhone ? `\n   Đầu chủ: ${[ownerName, ownerPhone].filter(Boolean).join(" - ")}` : "") +
+          (note ? `\n   Ghi chú: ${note}` : "") +
+          (getQhNote(it, id) ? `\n   Quy hoạch: ${getQhNote(it, id)}` : "");
+      }).join("\n\n");
+    }
+    function moveViewingItem(idx, dir) {
+      const next = idx + dir;
+      if (next < 0 || next >= selectedIds.length) return;
+      const tmp = selectedIds[idx];
+      selectedIds[idx] = selectedIds[next];
+      selectedIds[next] = tmp;
+      saveSelected();
+      saveManualOverride(true);
+      openViewingModal(false);
+    }
+    function onViewDragStart(e, idx) {
+      dragViewIdx = idx;
+      e.currentTarget.classList.add("dragging");
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(idx)); }
+    }
+    function onViewDragOver(e) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "move"; }
+    function onViewDrop(e, targetIdx) {
+      e.preventDefault();
+      if (dragViewIdx < 0 || dragViewIdx === targetIdx) return;
+      const moved = selectedIds.splice(dragViewIdx, 1)[0];
+      selectedIds.splice(targetIdx, 0, moved);
+      dragViewIdx = -1;
+      saveSelected();
+      saveManualOverride(true);
+      openViewingModal(false);
+    }
+    function onViewDragEnd(e) { dragViewIdx = -1; e.currentTarget.classList.remove("dragging"); }
+
+    function openViewingModal(autoFirst = true) {
+      requestGpsOnce();
+      const box = document.getElementById("modalBox");
+      let list = getSelectedItems();
+      if (!list.length) {
+        box.innerHTML = `<h3>Danh sách dẫn khách</h3><div style="color:#64748b;font-size:13px;">Anh chưa chọn căn nào. Tích vào ô vuông ở cột đầu tiên để thêm căn.</div><div style="margin-top:12px;text-align:right;"><button class="sec" onclick="closeModal()">Đóng</button></div>`;
+        document.getElementById("modalBg").style.display = "flex";
+        return;
+      }
+      if (autoFirst && !manualOverride && list.length > 1) {
+        const opt = computeOptimalIds(list.map(x => ({ ...x, _sid: String(x.id ?? "") })));
+        if (opt.length === selectedIds.length) { selectedIds = opt; saveSelected(); list = getSelectedItems(); }
+      }
+      const { isOptimal } = getRouteStatus();
+      const shareText = buildViewingShareText(list, isOptimal);
+      const cards = list.map((it, i) => {
+        const id = String(it.id ?? i);
+        const loc = [it.ngo_hem || it.duong, it.phuong, it.quan].filter(Boolean).join(", ");
+        const phone = getOwnerPhone(it);
+        const zalo = getOwnerZalo(it);
+        const tkUrl = getThienkhoiChatUrl(it, id);
+        return `
+          <div class="view-item" draggable="true"
+               ondragstart="onViewDragStart(event, ${i})"
+               ondragover="onViewDragOver(event)"
+               ondrop="onViewDrop(event, ${i})"
+               ondragend="onViewDragEnd(event)">
+            <div class="view-item-order">
+              <button type="button" class="ord-btn" title="Đẩy lên" ${i === 0 ? "disabled" : ""} onclick="moveViewingItem(${i}, -1)">↑</button>
+              <button type="button" class="ord-btn" title="Đẩy xuống" ${i === list.length - 1 ? "disabled" : ""} onclick="moveViewingItem(${i}, 1)">↓</button>
+            </div>
+            <div class="view-item-main">
+              <div class="view-item-title">${i + 1}. ${esc(it.ma_nguon || id)} — ${esc(it.gia_ty ?? "-")} tỷ • ${esc(it.area_display || "-")}</div>
+              <div class="view-item-sub">${esc(loc || it.tieu_de || "")}</div>
+            </div>
+            <div class="view-item-acts">
+              <a class="map-link" href="${esc(mapsUrl(it))}" target="_blank" rel="noopener">Maps</a>
+              ${phone ? `<a class="src-link" href="tel:${esc(phone)}">Gọi</a>` : ""}
+              ${zalo ? `<a class="zalo-link" href="${esc(zalo)}" target="_blank" rel="noopener">Zalo</a>` : ""}
+              ${tkUrl ? `<a class="tk-link" href="${esc(tkUrl)}" target="_blank" rel="noopener">TK</a>` : ""}
+              ${getQhUrl(it, id) ? `<a class="qh-link" href="${esc(getQhUrl(it, id))}" target="_blank" rel="noopener">QH</a>` : `<a class="qh-btn" href="${esc(buildQhLookupUrl(it))}" target="_blank" rel="noopener">Tra QH</a>`}
+              <button class="qh-btn ${getQhNote(it, id) ? "has-qh" : ""}" onclick="editQhInfo('${esc(id)}','${esc(it.ma_nguon || id)}', true)">${getQhNote(it, id) ? "QH: " + esc(getQhNote(it, id).slice(0,18)) : "+ QH"}</button>
+              <button class="danger" style="padding:3px 7px;font-size:11px;" onclick="removeViewingFromModal('${esc(id)}')">Xóa</button>
+            </div>
+          </div>`;
+      }).join("");
+      const bannerHtml = isOptimal
+        ? `<div class="route-banner ok">✅ Đang chạy theo <b>đường tối ưu tự động</b>. Anh có thể bấm ↑/↓ nếu muốn đổi sang thứ tự riêng.</div>`
+        : `<div class="route-banner warn">⚠️ <b>Cảnh báo:</b> Thứ tự hiện tại đang lệch đường tối ưu. Khi bấm Dẫn đường/Copy vẫn chạy theo cách anh chọn; bấm nút <b>⚡ Đường tối ưu</b> đang sáng để quay lại tối ưu.</div>`;
+      const optBtnClass = isOptimal ? "ghost" : "route-alert";
+      box.innerHTML = `
+        <h3>Danh sách dẫn khách (${list.length} căn)</h3>
+        ${bannerHtml}
+        <div style="max-height:240px;overflow:auto;margin-bottom:10px;">${cards}</div>
+        <textarea id="viewingTextarea" class="post-area" style="min-height:150px;">${esc(shareText)}</textarea>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="${optBtnClass}" onclick="applyOptimalOrder(true)">⚡ Đường tối ưu</button>
+            <button class="success" onclick="openViewingRoute()">🗺️ Dẫn đường lộ trình</button>
+            <button onclick="copyViewingText()">Copy lịch xem</button>
+            <span id="copyViewStatus" class="copy-ok"></span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="danger" onclick="clearSelected();closeModal()">Xóa hết</button>
+            <button class="sec" onclick="closeModal()">Đóng</button>
+          </div>
+        </div>`;
+      document.getElementById("modalBg").style.display = "flex";
+    }
+    function removeViewingFromModal(id) {
+      selectedIds = selectedIds.filter(x => x !== String(id));
+      saveSelected(); render(); openViewingModal(false);
+    }
+    async function copyViewingText() {
+      const ta = document.getElementById("viewingTextarea");
+      const status = document.getElementById("copyViewStatus");
+      if (!ta) return;
+      try { await navigator.clipboard.writeText(ta.value); } catch (_) { ta.select(); document.execCommand("copy"); }
+      if (status) { status.textContent = "Đã copy!"; setTimeout(() => { if (status) status.textContent = ""; }, 2000); }
+    }
+
     function loadVisibleCols() {
       try {
         const saved = JSON.parse(localStorage.getItem(COL_KEY) || "null");
         if (saved && typeof saved === "object") {
           const merged = { ...DEFAULT_VISIBLE };
-          for (const c of COLUMNS) {
-            if (typeof saved[c.key] === "boolean") merged[c.key] = saved[c.key];
-          }
+          for (const c of COLUMNS) { if (typeof saved[c.key] === "boolean") merged[c.key] = saved[c.key]; }
           return merged;
         }
       } catch (_) {}
       return { ...DEFAULT_VISIBLE };
     }
-
-    function saveVisibleCols() {
-      try { localStorage.setItem(COL_KEY, JSON.stringify(visibleCols)); } catch (_) {}
-    }
-
+    function saveVisibleCols() { try { localStorage.setItem(COL_KEY, JSON.stringify(visibleCols)); } catch (_) {} }
     function activeColumns() {
       const list = COLUMNS.filter(c => visibleCols[c.key] !== false);
-      return list.length ? list : [COLUMNS[2]];
+      return list.length ? list : [COLUMNS[0], COLUMNS[3]];
     }
-
-    function toggleColBar() {
-      document.getElementById("colBar").classList.toggle("open");
-    }
-
+    function toggleColBar() { document.getElementById("colBar").classList.toggle("open"); }
     function renderColChecks() {
       document.getElementById("colChecks").innerHTML = COLUMNS.map(c => {
         const checked = visibleCols[c.key] !== false ? "checked" : "";
         return `<label class="col-chk"><input type="checkbox" ${checked} onchange="toggleCol('${c.key}', this.checked)" /><span>${esc(c.label)}</span></label>`;
       }).join("");
     }
-
     function toggleCol(key, checked) {
       visibleCols[key] = checked;
       if (!activeColumns().length) visibleCols[key] = true;
-      saveVisibleCols();
-      renderColChecks();
+      saveVisibleCols(); renderColChecks(); render();
+    }
+    function showAllCols() { visibleCols = { ...DEFAULT_VISIBLE }; saveVisibleCols(); renderColChecks(); render(); }
+
+    function normKey(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    }
+    function pickField(it, keys) {
+      if (!it || typeof it !== "object") return "";
+      for (const k of keys) {
+        if (it[k] !== undefined && it[k] !== null && String(it[k]).trim() !== "") return String(it[k]).trim();
+      }
+      const normMap = {};
+      for (const k of Object.keys(it)) normMap[normKey(k)] = it[k];
+      for (const k of keys) {
+        const nk = normKey(k);
+        if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== "") return String(normMap[nk]).trim();
+      }
+      for (const k of Object.keys(it)) {
+        const nk = normKey(k);
+        if (nk.includes("nguoi_quan_ly") || nk.endsWith("_quan_ly")) {
+          const val = it[k];
+          if (val !== undefined && val !== null && String(val).trim() !== "") return String(val).trim();
+        }
+      }
+      return "";
+    }
+    function extractPhone(raw) {
+      const m = String(raw || "").match(/(?:\+?84|0)(?:[\s.-]*\d){8,10}/);
+      if (!m) return "";
+      const digits = m[0].replace(/[^\d]/g, "");
+      if (digits.startsWith("84") && digits.length >= 11) return "0" + digits.slice(2);
+      return digits;
+    }
+    function getOwnerRaw(it) {
+      return pickField(it, ["23. Người quản lý", "Người quản lý", "NGƯỜI QUẢN LÝ", "nguoi_quan_ly", "dau_chu", "ten_dau_chu", "nguoi_dang", "owner"]);
+    }
+    function getOwnerName(it) {
+      const raw = getOwnerRaw(it);
+      if (!raw) return "";
+      return raw.replace(/https?:\/\/id\.thienkhoi\.com\/r\/[A-Za-z0-9_-]+/gi, "").replace(/\s*[-–|]?\s*(?:\+?84|0)(?:[\s.-]*\d){8,10}\s*$/, "").trim() || raw;
+    }
+    function getOwnerPhone(it) {
+      const raw = getOwnerRaw(it);
+      if (extractPhone(raw)) return extractPhone(raw);
+      const direct = pickField(it, ["SĐT ĐẦU CHỦ", "sdt_dau_chu", "dien_thoai", "phone", "sdt"]);
+      if (extractPhone(direct)) return extractPhone(direct);
+      return extractPhone(pickField(it, ["link zalo", "link_zalo", "zalo", "zalo_url"]));
+    }
+    function getOwnerZalo(it) {
+      const u = pickField(it, ["link zalo", "link_zalo", "zalo", "zalo_url"]);
+      if (u && /^https?:\/\//i.test(u)) return u;
+      const phone = getOwnerPhone(it);
+      return phone ? `https://zalo.me/${phone}` : "";
+    }
+    function extractTkRoomUrl(raw) {
+      const m = String(raw || "").match(/https?:\/\/id\.thienkhoi\.com\/r\/[A-Za-z0-9_-]+/i);
+      return m ? m[0] : "";
+    }
+    function getOwnerRateKey(it, id) {
+      const phone = getOwnerPhone(it);
+      if (phone) return `phone:${phone}`;
+      const name = getOwnerName(it).toLowerCase();
+      return name ? `name:${name}` : `id:${id}`;
+    }
+    function getThienkhoiChatUrl(it, id) {
+      const rateKey = getOwnerRateKey(it, id);
+      const saved = String(ownerTkLinks[rateKey] || "").trim();
+      if (saved && /^https?:\/\//i.test(saved)) return saved;
+      const direct = pickField(it, ["link_tk", "tk_url", "thienkhoi_url", "link_chat", "chat_url", "thienkhoi_chat"]);
+      const roomFromDirect = extractTkRoomUrl(direct);
+      if (roomFromDirect) return roomFromDirect;
+      if (direct && /^https?:\/\/id\.thienkhoi\.com\//i.test(direct)) return direct;
+      const roomFromOwner = extractTkRoomUrl(getOwnerRaw(it));
+      if (roomFromOwner) return roomFromOwner;
+      return extractTkRoomUrl(JSON.stringify(it || "")) || "";
+    }
+    function promptTkLink(rateKey) {
+      const cur = ownerTkLinks[rateKey] || "";
+      const val = prompt("Dán link phòng chat Thiên Khôi (dạng https://id.thienkhoi.com/r/...):", cur);
+      if (val === null) return;
+      const clean = val.trim();
+      if (!clean) delete ownerTkLinks[rateKey]; else ownerTkLinks[rateKey] = clean;
+      try { localStorage.setItem(OWNER_TK_KEY, JSON.stringify(ownerTkLinks)); } catch (_) {}
       render();
     }
-
-    function showAllCols() {
-      visibleCols = { ...DEFAULT_VISIBLE };
-      saveVisibleCols();
-      renderColChecks();
+    function getQhUrl(it, id) {
+      const saved = String(qhLinks[String(id ?? it?.id ?? "")] || "").trim();
+      return saved && /^https?:\/\//i.test(saved) ? saved : "";
+    }
+    function getQhNote(it, id) {
+      return String(qhNotes[String(id ?? it?.id ?? "")] || "").trim();
+    }
+    function editQhInfo(id, title, fromViewingModal = false) {
+      const sid = String(id);
+      const linkVal = prompt(`Gắn link quy hoạch cho ${title || sid} (để trống nếu chưa có):`, qhLinks[sid] || "");
+      if (linkVal === null) return;
+      const cleanLink = linkVal.trim();
+      if (cleanLink) qhLinks[sid] = cleanLink; else delete qhLinks[sid];
+      const noteVal = prompt(`Ghi chú quy hoạch (vd: Lộ giới 12m, Đất ở đô thị, Treo...):`, qhNotes[sid] || "");
+      if (noteVal !== null) {
+        const cleanNote = noteVal.trim();
+        if (cleanNote) qhNotes[sid] = cleanNote; else delete qhNotes[sid];
+      }
+      try {
+        localStorage.setItem(QH_LINK_KEY, JSON.stringify(qhLinks));
+        localStorage.setItem(QH_NOTE_KEY, JSON.stringify(qhNotes));
+      } catch (_) {}
       render();
+      if (fromViewingModal) openViewingModal(false);
+    }
+    function buildQhLocationString(it) {
+      const rawParts = [it?.ngo_hem || it?.duong, it?.phuong, it?.quan, "TP Hồ Chí Minh"].map(v => String(v || "").trim()).filter(Boolean);
+      const parts = [];
+      for (const p of rawParts) {
+        const norm = p.toLowerCase().replace(/^(phường|quận|tp\.?|thành phố)\s+/i, "").trim();
+        const prev = parts.length ? parts[parts.length - 1].toLowerCase().replace(/^(phường|quận|tp\.?|thành phố)\s+/i, "").trim() : "";
+        if (norm && norm === prev && norm !== "hồ chí minh") continue;
+        parts.push(p);
+      }
+      return parts.join(", ");
+    }
+    function buildQhQueryText(it) {
+      const c = extractCoords(it);
+      const loc = buildQhLocationString(it);
+      return { coords: c, loc, text: c ? `${c.lat}, ${c.lng}` : loc };
+    }
+    function buildQhLookupUrl(it) {
+      const loc = buildQhLocationString(it);
+      return loc ? `https://gisxaydung.tphcm.gov.vn/tracuuttqh?q=${encodeURIComponent(loc)}` : "https://gisxaydung.tphcm.gov.vn/tracuuttqh";
+    }
+    function copyQhQueryAndOpen(it, url) {
+      const info = buildQhQueryText(it);
+      const copyVal = info.coords ? `${info.coords.lat}, ${info.coords.lng} | ${info.loc}` : info.loc;
+      if (copyVal && navigator.clipboard) navigator.clipboard.writeText(copyVal).catch(() => {});
+      const statusEl = document.getElementById("meta");
+      if (statusEl && copyVal) {
+        const prev = statusEl.textContent;
+        statusEl.textContent = `Đã copy vị trí QH: ${copyVal}`;
+        setTimeout(() => { if (statusEl.textContent.startsWith("Đã copy vị trí QH:")) statusEl.textContent = prev; }, 2500);
+      }
+      window.open(url, "_blank", "noopener");
+    }
+    function getOwnerRating(it, id) {
+      const k = getOwnerRateKey(it, id);
+      const v = Number(ownerRatings[k] || ownerRatings[id] || 0);
+      return Number.isFinite(v) && v >= 1 && v <= 5 ? Math.round(v) : 0;
+    }
+    function setOwnerRating(rateKey, star) {
+      const cur = Number(ownerRatings[rateKey] || 0);
+      const next = cur === star ? 0 : star;
+      if (next === 0) delete ownerRatings[rateKey]; else ownerRatings[rateKey] = next;
+      try { localStorage.setItem(OWNER_RATE_KEY, JSON.stringify(ownerRatings)); } catch (_) {}
+      render();
+    }
+    function renderManagerCell(it, id) {
+      const name = getOwnerName(it);
+      const phone = getOwnerPhone(it);
+      const zalo = getOwnerZalo(it);
+      const tkUrl = getThienkhoiChatUrl(it, id);
+      const rateKey = getOwnerRateKey(it, id);
+      const rating = getOwnerRating(it, id);
+      const safeKey = rateKey.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const starsHtml = [1, 2, 3, 4, 5].map(s => `<button type="button" class="star-btn ${s <= rating ? "on" : ""}" title="${s} sao" onclick="setOwnerRating('${safeKey}', ${s})">★</button>`).join("");
+      const tkHtml = tkUrl
+        ? `<a class="tk-link" href="${esc(tkUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">TK Chat</a><button type="button" class="tk-edit-btn" title="Sửa link TK Chat" onclick="event.stopPropagation();promptTkLink('${safeKey}')">✎</button>`
+        : `<button type="button" class="tk-add-btn" onclick="event.stopPropagation();promptTkLink('${safeKey}')">+ Gắn TK</button>`;
+      const metaParts = [
+        phone ? `<a class="phone-link" href="tel:${esc(phone)}" onclick="event.stopPropagation()">${esc(phone)}</a>` : "",
+        zalo ? `<a class="zalo-link" href="${esc(zalo)}" target="_blank" rel="noopener">Zalo</a>` : "",
+        tkHtml
+      ].filter(Boolean).join("");
+      return `<div class="owner-name">${esc(name || "Chưa rõ đầu chủ")}</div>${metaParts ? `<div class="owner-meta">${metaParts}</div>` : ""}<div class="stars">${starsHtml}<span class="star-val">${rating ? `${rating}/5` : ""}</span></div>`;
     }
 
     const SURVEY_GROUPS = [
-      {
-        label: "1. Hẻm & đường vào",
-        items: ["Hẻm xe máy", "Hẻm ba gác", "Hẻm ô tô", "Ô tô tránh", "Hẻm thông", "Hẻm cụt", "Gần mặt tiền", "Không ngập", "Có ngập"]
-      },
-      {
-        label: "2. Thế đất & phong thủy",
-        items: ["Vuông vức", "Nở hậu", "Tóp hậu", "Chữ L", "Lưỡi dao", "Đâm hẻm", "Cột điện trước cửa", "Không lỗi PT"]
-      },
-      {
-        label: "3. Hiện trạng nhà",
-        items: ["Nhà mới ở ngay", "Sơn sửa nhẹ", "Nhà cũ nát", "Bán đất", "Có thấm/nứt", "Có chỗ để ô tô"]
-      },
-      {
-        label: "4. Giao dịch & pháp lý",
-        items: ["Chủ đang ở", "Đang cho thuê", "Chủ cần gấp", "Giá cứng", "Đang thế chấp", "Dễ xem nhà"]
-      },
-      {
-        label: "5. Phù hợp & chốt hạng",
-        items: ["Hợp ở thực", "Đầu tư ngắn hạn", "Đầu tư trung/dài hạn", "Xây CHDV", "Chốt: Thơm", "Chốt: Ngon", "Chốt: Ok", "Chốt: Khoai", "Chốt: Khét"]
-      }
+      { label: "1. Hẻm & đường vào", items: ["Hẻm xe máy", "Hẻm ba gác", "Hẻm ô tô", "Ô tô tránh", "Hẻm thông", "Hẻm cụt", "Gần mặt tiền", "Không ngập", "Có ngập"] },
+      { label: "2. Thế đất & phong thủy", items: ["Vuông vức", "Nở hậu", "Tóp hậu", "Chữ L", "Lưỡi dao", "Đâm hẻm", "Cột điện trước cửa", "Không lỗi PT"] },
+      { label: "3. Hiện trạng nhà", items: ["Nhà mới ở ngay", "Sơn sửa nhẹ", "Nhà cũ nát", "Bán đất", "Có thấm/nứt", "Có chỗ để ô tô"] },
+      { label: "4. Giao dịch & pháp lý", items: ["Chủ đang ở", "Đang cho thuê", "Chủ cần gấp", "Giá cứng", "Đang thế chấp", "Dễ xem nhà"] },
+      { label: "5. Phù hợp & chốt hạng", items: ["Hợp ở thực", "Đầu tư ngắn hạn", "Đầu tư trung/dài hạn", "Xây CHDV", "Chốt: Thơm", "Chốt: Ngon", "Chốt: Ok", "Chốt: Khoai", "Chốt: Khét"] }
     ];
 
     function openIDB() {
@@ -252,8 +861,7 @@
     async function idbGet(key) {
       const idb = await openIDB();
       return new Promise((resolve, reject) => {
-        const tx = idb.transaction(STORE, "readonly");
-        const req = tx.objectStore(STORE).get(key);
+        const req = idb.transaction(STORE, "readonly").objectStore(STORE).get(key);
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => reject(req.error);
       });
@@ -267,7 +875,21 @@
         tx.onerror = () => reject(tx.error);
       });
     }
-
+    async function loadSharedOwnersTk() {
+      try {
+        const r = await fetch(`./owners_tk.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) return;
+        const shared = await r.json();
+        const map = (shared && shared.ownerTkLinks && typeof shared.ownerTkLinks === "object")
+          ? shared.ownerTkLinks : (shared && typeof shared === "object" ? shared : {});
+        ownerTkLinks = { ...map, ...ownerTkLinks };
+        try { localStorage.setItem(OWNER_TK_KEY, JSON.stringify(ownerTkLinks)); } catch (_) {}
+      } catch (_) {}
+    }
+    function exportOwnersTkShared() {
+      const blob = new Blob([JSON.stringify({ updated_at: new Date().toISOString(), ownerTkLinks }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "owners_tk.json"; a.click();
+    }
     async function syncData() {
       const btn = document.getElementById("btnSync");
       btn.textContent = "Đang tải...";
@@ -277,16 +899,14 @@
         const json = await res.json();
         db = json;
         try { await idbSet("data", json); } catch (_) {}
-        populateFilters();
-        page = 1;
-        render();
+        await loadSharedOwnersTk();
+        populateFilters(); page = 1; render();
       } catch (e) {
         document.getElementById("meta").textContent = "Lỗi tải data.json: " + e.message;
       } finally {
-        btn.textContent = "Cập nhật data";
+        btn.textContent = "Cập nhật";
       }
     }
-
     function populateFilters() {
       const items = (db && db.items) || [];
       const wSel = document.getElementById("ward");
@@ -295,39 +915,27 @@
       wSel.innerHTML = '<option value="">Tất cả phường</option>' + wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
       if (wards.includes(curW)) wSel.value = curW;
     }
-
     function resetFilters() {
-      ["q", "ward", "tier", "priceMin", "priceMax", "areaMin", "areaMax"].forEach(id => {
-        document.getElementById(id).value = "";
+      ["q", "ward", "tier", "roadType", "priceMin", "priceMax", "areaMin", "areaMax", "mtMin", "mtMax"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
       });
-      sortKey = "diem";
-      sortDir = "desc";
-      page = 1;
-      render();
+      onlySelected = false; sortKey = "diem"; sortDir = "desc"; page = 1; render();
     }
-
     function parseNum(v) {
       if (v === null || v === undefined || v === "") return NaN;
-      const s = String(v).replace(/,/g, ".").replace(/[^\d.]/g, "");
-      const n = parseFloat(s);
+      const n = parseFloat(String(v).replace(/,/g, ".").replace(/[^\d.]/g, ""));
       return Number.isFinite(n) ? n : NaN;
     }
-
     function getAreaNum(it) {
-      let n = parseNum(it.dt_dat);
-      if (Number.isFinite(n) && n > 0) return n;
-      n = parseNum(it.area_display);
-      return (Number.isFinite(n) && n > 0) ? n : NaN;
+      let n = parseNum(it.dt_dat); if (Number.isFinite(n) && n > 0) return n;
+      n = parseNum(it.area_display); return (Number.isFinite(n) && n > 0) ? n : NaN;
     }
-
     function formatFloors(v) {
       if (v === null || v === undefined) return "-";
       const s = String(v).trim();
       if (!s) return "-";
-      if (/^\d+(\.\d+)?$/.test(s)) return `${s} tầng`;
-      return s;
+      return /^\d+(\.\d+)?$/.test(s) ? `${s} tầng` : s;
     }
-
     function tierRank(t) {
       const s = String(t || "").toLowerCase();
       if (s.includes("thơm") || s.includes("thom")) return 5;
@@ -337,33 +945,21 @@
       if (s.includes("khét") || s.includes("khet")) return 1;
       return 0;
     }
-
     function tierClass(t) {
       const r = tierRank(t);
-      if (r === 5) return "t-thom";
-      if (r === 4) return "t-ngon";
-      if (r === 3) return "t-ok";
-      if (r === 2) return "t-khoai";
-      if (r === 1) return "t-khet";
-      return "";
+      return r === 5 ? "t-thom" : r === 4 ? "t-ngon" : r === 3 ? "t-ok" : r === 2 ? "t-khoai" : r === 1 ? "t-khet" : "";
     }
-
     function toggleSort(key) {
       const col = COLUMNS.find(c => c.key === key);
       if (!col || col.type === "none") return;
-      if (sortKey === key) {
-        sortDir = sortDir === "desc" ? "asc" : "desc";
-      } else {
-        sortKey = key;
-        sortDir = (col.type === "num" || col.type === "tier") ? "desc" : "asc";
-      }
-      page = 1;
-      render();
+      if (sortKey === key) sortDir = sortDir === "desc" ? "asc" : "desc";
+      else { sortKey = key; sortDir = (col.type === "num" || col.type === "tier") ? "desc" : "asc"; }
+      page = 1; render();
     }
-
     function sortValue(it, key, type) {
       const id = String(it.id ?? "");
       if (key === "area") return getAreaNum(it);
+      if (key === "manager") { const r = getOwnerRating(it, id); return r > 0 ? r : NaN; }
       if (key === "survey") return String(notes[id] || "").trim().toLowerCase();
       if (key === "ngo_hem") return String(it.ngo_hem || it.duong || "").trim().toLowerCase();
       if (key === "phuong") return String([it.phuong, it.quan].filter(Boolean).join(" ")).trim().toLowerCase();
@@ -371,13 +967,11 @@
       if (type === "num") return parseNum(it[key]);
       return String(it[key] ?? "").trim().toLowerCase();
     }
-
     function compareItems(a, b) {
       const col = COLUMNS.find(c => c.key === sortKey);
       if (!col || col.type === "none") return 0;
       const va = sortValue(a, col.key, col.type);
       const vb = sortValue(b, col.key, col.type);
-
       if (col.type === "num" || col.type === "tier") {
         const emptyA = !Number.isFinite(va) || (col.type === "tier" && va === 0);
         const emptyB = !Number.isFinite(vb) || (col.type === "tier" && vb === 0);
@@ -386,115 +980,91 @@
         if (emptyB) return -1;
         return sortDir === "asc" ? va - vb : vb - va;
       }
-
       if (!va && !vb) return 0;
       if (!va) return 1;
       if (!vb) return -1;
       const cmp = va.localeCompare(vb, "vi", { numeric: true });
       return sortDir === "asc" ? cmp : -cmp;
     }
-
     function renderHead(cols) {
+      const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      const allOnPageSelected = slice.length > 0 && slice.every((it, i) => isSelected(String(it.id ?? ((page - 1) * PAGE_SIZE + i))));
       document.getElementById("thead").innerHTML = `<tr>${cols.map(c => {
+        if (c.key === "select") {
+          return `<th class="sel-th" title="Chọn tất cả trang này"><input type="checkbox" class="row-chk" ${allOnPageSelected ? "checked" : ""} onchange="toggleSelectPage(this.checked)" /></th>`;
+        }
         const isSortable = c.type !== "none";
         const active = sortKey === c.key;
         const ico = !isSortable ? "" : (active ? (sortDir === "asc" ? "▲" : "▼") : "⇅");
         const cls = [isSortable ? "sortable" : "", active ? "active-sort" : ""].filter(Boolean).join(" ");
-        const click = isSortable ? `onclick="toggleSort('${c.key}')"` : "";
-        return `<th class="${cls}" ${click}>${esc(c.label)}${ico ? `<span class="sort-ico">${ico}</span>` : ""}</th>`;
+        return `<th class="${cls}" ${isSortable ? `onclick="toggleSort('${c.key}')"` : ""}>${esc(c.label)}${ico ? `<span class="sort-ico">${ico}</span>` : ""}</th>`;
       }).join("")}</tr>`;
     }
-
     function parseGmaps(it) {
       const raw = String((it && it.gmaps_ket_qua) || "").trim();
       if (!raw) return {};
-      try {
-        const obj = JSON.parse(raw);
-        if (obj && typeof obj === "object") return obj;
-      } catch (_) {}
+      try { const obj = JSON.parse(raw); if (obj && typeof obj === "object") return obj; } catch (_) {}
       return {};
     }
-
     function mapsUrl(it) {
       const g = parseGmaps(it);
       if (g.map_url) return g.map_url;
-      const raw = String((it && it.gmaps_ket_qua) || "").trim();
-      const m = raw.match(/https?:\/\/[^\s"'<>]+/i);
+      const m = String((it && it.gmaps_ket_qua) || "").match(/https?:\/\/[^\s"'<>]+/i);
       if (m) return m[0];
-      const q = [it && it.duong, it && it.phuong, it && it.quan, "TP Hồ Chí Minh"]
-        .map(v => String(v || "").trim())
-        .filter(Boolean)
-        .join(", ");
+      const q = [it && it.duong, it && it.phuong, it && it.quan, "TP Hồ Chí Minh"].map(v => String(v || "").trim()).filter(Boolean).join(", ");
       return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
     }
-
     function sourceUrl(it) {
       const u = String((it && it.url_nguon) || "").trim();
       return /^https?:\/\//i.test(u) ? u : "";
     }
-
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
-
     function saveNote(id, v) {
       notes[id] = v;
       try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); } catch (_) {}
       updateRowSurveyCell(id, v);
     }
-
     function updateRowSurveyCell(id, val) {
       const btn = document.getElementById("surveyBtn_" + id);
       const pre = document.getElementById("surveyPrev_" + id);
       const clean = String(val || "").trim();
       if (btn) {
-        if (clean) {
-          btn.classList.add("has-data");
-          btn.textContent = "Đã khảo sát / Sửa";
-        } else {
-          btn.classList.remove("has-data");
-          btn.textContent = "+ Check thực trạng";
-        }
+        if (clean) { btn.classList.add("has-data"); btn.textContent = "Đã khảo sát / Sửa"; }
+        else { btn.classList.remove("has-data"); btn.textContent = "+ Check thực trạng"; }
       }
       if (pre) pre.textContent = clean;
     }
-
     function toggleSurveyChip(id, label, checked) {
-      const cur = String(notes[id] || "");
-      let parts = cur.split(" | ").map(s => s.trim()).filter(Boolean);
-      if (checked) {
-        if (!parts.includes(label)) parts.push(label);
-      } else {
-        parts = parts.filter(s => s !== label);
-      }
+      let parts = String(notes[id] || "").split(" | ").map(s => s.trim()).filter(Boolean);
+      if (checked) { if (!parts.includes(label)) parts.push(label); }
+      else parts = parts.filter(s => s !== label);
       const next = parts.join(" | ");
       saveNote(id, next);
-      const ta = document.getElementById("modalNoteInput");
-      if (ta) ta.value = next;
+      const ta = document.getElementById("modalNoteInput"); if (ta) ta.value = next;
     }
-
     function onModalNoteInput(id, val) { saveNote(id, val); }
-
     function exportNotes() {
-      const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "bachnavy_notes_mobile.json";
-      a.click();
+      const blob = new Blob([JSON.stringify({ notes, ownerRatings, ownerTkLinks, selectedIds, qhLinks, qhNotes }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bachnavy_notes_mobile.json"; a.click();
     }
-
     function buildPoiButtons(it) {
+      const id = String((it && it.id) ?? "");
       const g = parseGmaps(it);
       const src = sourceUrl(it);
+      const zalo = getOwnerZalo(it);
+      const tkUrl = getThienkhoiChatUrl(it, id);
       return [
         `<a class="map-link" href="${esc(mapsUrl(it))}" target="_blank" rel="noopener">Mở Maps</a>`,
         g.school_url ? `<a class="map-link" href="${esc(g.school_url)}" target="_blank" rel="noopener">Trường học</a>` : "",
         g.market_url ? `<a class="map-link" href="${esc(g.market_url)}" target="_blank" rel="noopener">Chợ / Siêu thị</a>` : "",
         g.ubnd_url ? `<a class="map-link" href="${esc(g.ubnd_url)}" target="_blank" rel="noopener">Ủy ban</a>` : "",
+        zalo ? `<a class="zalo-link" href="${esc(zalo)}" target="_blank" rel="noopener">Zalo đầu chủ</a>` : "",
+        tkUrl ? `<a class="tk-link" href="${esc(tkUrl)}" target="_blank" rel="noopener">TK Chat</a>` : "",
         src ? `<a class="src-link" href="${esc(src)}" target="_blank" rel="noopener">Link gốc</a>` : ""
       ].filter(Boolean).join("");
     }
-
     function generatePostText(it, channel, style) {
       const id = String(it.id ?? "");
       const duong = String(it.duong || it.ngo_hem || "").trim();
@@ -504,12 +1074,10 @@
       const area = String(it.area_display || (it.dt_dat ? `${it.dt_dat}m²` : "Đang cập nhật")).trim();
       const mt = it.mat_tien ? `mặt tiền ${it.mat_tien}m` : "";
       const floors = formatFloors(it.so_tang);
-      const floorTxt = floors !== "-" ? floors : "";
       const price = it.gia_ty ? `${it.gia_ty} tỷ` : "Thương lượng";
       const priceM2 = it.gia_m2 ? ` (~${it.gia_m2} tr/m²)` : "";
       const survey = String(notes[id] || "").trim();
       const code = String(it.ma_nguon || id).trim();
-
       const styleHooks = {
         o_thuc: "Phù hợp gia đình mua ở thực, khu dân cư hiện hữu, tiện ích xung quanh đầy đủ.",
         ngan_han: "Đơn giá tốt trong khu vực, thanh khoản cao, phù hợp đầu tư ngắn hạn.",
@@ -517,46 +1085,19 @@
         chdv: "Thông số đẹp, dễ khai thác dòng tiền hoặc xây căn hộ dịch vụ (CHDV)."
       };
       const hook = styleHooks[style] || styleHooks.o_thuc;
-
-      const specsLine = [area, mt, floorTxt].filter(Boolean).join(" • ");
-      const noteLine = survey ? `\n• Thực trạng: ${survey}` : "";
-
+      const specsLine = [area, mt, floors !== "-" ? floors : ""].filter(Boolean).join(" • ");
       if (channel === "chotot") {
-        return `BÁN NHÀ ${locShort.toUpperCase()} - ${area} - GIÁ ${price}\n` +
-          `Thông số: ${specsLine}\n` +
-          `Giá bán: ${price}${priceM2} (còn thương lượng chính chủ)${noteLine}\n` +
-          `${hook}\n` +
-          `Pháp lý: Sổ hồng riêng, công chứng ngay.\n` +
-          `Liên hệ xem nhà: ${CONTACT_NAME} - ${CONTACT_PHONE} (Mã: ${code}).`;
+        return `BÁN NHÀ ${locShort.toUpperCase()} - ${area} - GIÁ ${price}\nThông số: ${specsLine}\nGiá bán: ${price}${priceM2} (còn thương lượng chính chủ)${survey ? `\n• Thực trạng: ${survey}` : ""}\n${hook}\nPháp lý: Sổ hồng riêng, công chứng ngay.\nLiên hệ xem nhà: ${CONTACT_NAME} - ${CONTACT_PHONE} (Mã: ${code}).`;
       }
-
       if (channel === "bds") {
-        return `Cần bán gấp nhà tại ${locShort}.\n\n` +
-          `Thông tin chi tiết:\n` +
-          `- Diện tích & kết cấu: ${specsLine}\n` +
-          `- Đường/hẻm: ${duong || "Khu dân cư an ninh"}\n` +
-          `- Giá chào: ${price}${priceM2} (thương lượng trực tiếp chủ)${survey ? `\n- Hiện trạng khảo sát: ${survey}` : ""}\n` +
-          `- Pháp lý: Sổ hồng riêng, sẵn sàng giao dịch.\n\n` +
-          `Đánh giá: ${hook}\n\n` +
-          `Liên hệ xem nhà và làm việc chính chủ: ${CONTACT_NAME} - ${CONTACT_PHONE} (Mã nguồn: ${code}).`;
+        return `Cần bán gấp nhà tại ${locShort}.\n\nThông tin chi tiết:\n- Diện tích & kết cấu: ${specsLine}\n- Đường/hẻm: ${duong || "Khu dân cư an ninh"}\n- Giá chào: ${price}${priceM2} (thương lượng trực tiếp chủ)${survey ? `\n- Hiện trạng khảo sát: ${survey}` : ""}\n- Pháp lý: Sổ hồng riêng, sẵn sàng giao dịch.\n\nĐánh giá: ${hook}\n\nLiên hệ xem nhà và làm việc chính chủ: ${CONTACT_NAME} - ${CONTACT_PHONE} (Mã nguồn: ${code}).`;
       }
-
-      return `NHÀ ĐẸP ${phuong ? phuong.toUpperCase() + " - " : ""}${quan ? quan.toUpperCase() : "TP.HCM"} | ${price}\n\n` +
-        `📍 Vị trí: ${locShort}\n` +
-        `📐 Thông số: ${specsLine}\n` +
-        `💰 Giá: ${price}${priceM2} (TL chính chủ)${survey ? `\n✅ Thực trạng: ${survey}` : ""}\n` +
-        `📑 Pháp lý: Sổ hồng riêng, công chứng ngay\n\n` +
-        `👉 ${hook}\n` +
-        `📞 Liên hệ xem nhà: ${CONTACT_NAME} - ${CONTACT_PHONE} (Mã: ${code})`;
+      return `NHÀ ĐẸP ${phuong ? phuong.toUpperCase() + " - " : ""}${quan ? quan.toUpperCase() : "TP.HCM"} | ${price}\n\n📍 Vị trí: ${locShort}\n📐 Thông số: ${specsLine}\n💰 Giá: ${price}${priceM2} (TL chính chủ)${survey ? `\n✅ Thực trạng: ${survey}` : ""}\n📑 Pháp lý: Sổ hồng riêng, công chứng ngay\n\n👉 ${hook}\n📞 Liên hệ xem nhà: ${CONTACT_NAME} - ${CONTACT_PHONE} (Mã: ${code})`;
     }
-
     function openPostModal(idx) {
       activePostIdx = idx;
-      const it = filtered[idx];
-      if (!it) return;
-      const box = document.getElementById("modalBox");
-      const text = generatePostText(it, activePostChannel, activePostStyle);
-      box.innerHTML = `
+      const it = filtered[idx]; if (!it) return;
+      document.getElementById("modalBox").innerHTML = `
         <h3>Đăng tin: ${esc(it.tieu_de || ("Mã #" + it.id))}</h3>
         <div class="post-controls">
           <div class="post-tabs">
@@ -571,117 +1112,69 @@
             <option value="chdv" ${activePostStyle==='chdv'?'selected':''}>Xây CHDV</option>
           </select>
         </div>
-        <textarea id="postTextarea" class="post-area">${esc(text)}</textarea>
+        <textarea id="postTextarea" class="post-area">${esc(generatePostText(it, activePostChannel, activePostStyle))}</textarea>
         <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <button onclick="copyPostText()">Copy bài đăng</button>
-            <span id="copyStatus" class="copy-ok"></span>
-          </div>
+          <div><button onclick="copyPostText()">Copy bài đăng</button><span id="copyStatus" class="copy-ok"></span></div>
           <button class="sec" onclick="closeModal()">Đóng</button>
-        </div>
-      `;
+        </div>`;
       document.getElementById("modalBg").style.display = "flex";
     }
-
-    function switchPostChannel(ch) {
-      activePostChannel = ch;
-      if (activePostIdx >= 0) openPostModal(activePostIdx);
-    }
-
-    function switchPostStyle(st) {
-      activePostStyle = st;
-      if (activePostIdx >= 0) openPostModal(activePostIdx);
-    }
-
+    function switchPostChannel(ch) { activePostChannel = ch; if (activePostIdx >= 0) openPostModal(activePostIdx); }
+    function switchPostStyle(st) { activePostStyle = st; if (activePostIdx >= 0) openPostModal(activePostIdx); }
     async function copyPostText() {
       const ta = document.getElementById("postTextarea");
       const status = document.getElementById("copyStatus");
       if (!ta) return;
-      try {
-        await navigator.clipboard.writeText(ta.value);
-      } catch (_) {
-        ta.select();
-        document.execCommand("copy");
-      }
-      if (status) {
-        status.textContent = "Đã copy!";
-        setTimeout(() => { if (status) status.textContent = ""; }, 2000);
-      }
+      try { await navigator.clipboard.writeText(ta.value); } catch (_) { ta.select(); document.execCommand("copy"); }
+      if (status) { status.textContent = "Đã copy!"; setTimeout(() => { if (status) status.textContent = ""; }, 2000); }
     }
-
     function openScoreDetail(idx) {
-      const it = filtered[idx];
-      if (!it) return;
-      const id = String(it.id);
-      const box = document.getElementById("modalBox");
-      box.innerHTML = `
-        <h3>Chi tiết điểm: ${esc(it.tieu_de || ("Mã #" + id))}</h3>
-        <div style="margin-bottom:8px;font-size:13px;">
-          <b>Điểm:</b> ${esc(it.diem ?? "-")} • <b>Hạng:</b> <span class="badge ${tierClass(it.phan_loai)}">${esc(it.phan_loai || "-")}</span>
-        </div>
+      const it = filtered[idx]; if (!it) return;
+      document.getElementById("modalBox").innerHTML = `
+        <h3>Chi tiết điểm: ${esc(it.tieu_de || ("Mã #" + it.id))}</h3>
+        <div style="margin-bottom:8px;font-size:13px;"><b>Điểm:</b> ${esc(it.diem ?? "-")} • <b>Hạng:</b> <span class="badge ${tierClass(it.phan_loai)}">${esc(it.phan_loai || "-")}</span></div>
         <div class="poi-row">${buildPoiButtons(it)}</div>
         ${it.chi_tiet_diem ? `<pre>${esc(it.chi_tiet_diem)}</pre>` : '<div style="color:#64748b;font-size:13px;">Chưa có chi tiết điểm cho căn này.</div>'}
-        <div style="margin-top:10px;text-align:right;">
-          <button class="sec" onclick="closeModal()">Đóng</button>
-        </div>
-      `;
+        <div style="margin-top:10px;text-align:right;"><button class="sec" onclick="closeModal()">Đóng</button></div>`;
       document.getElementById("modalBg").style.display = "flex";
     }
-
     function openSurveyModal(idx) {
-      const it = filtered[idx];
-      if (!it) return;
+      const it = filtered[idx]; if (!it) return;
       const id = String(it.id);
       const curNote = String(notes[id] || "");
       const curParts = curNote.split(" | ").map(s => s.trim());
-      const box = document.getElementById("modalBox");
-
       const surveyHtml = SURVEY_GROUPS.map(grp => `
         <div class="chk-group">
           <div class="chk-g-lbl">${esc(grp.label)}</div>
-          <div class="chips">
-            ${grp.items.map(label => {
-              const isChecked = curParts.includes(label) ? "checked" : "";
-              const safeLabel = label.replace(/'/g, "\\'");
-              const safeId = id.replace(/'/g, "\\'");
-              return `<label class="chip"><input type="checkbox" ${isChecked} onchange="toggleSurveyChip('${safeId}', '${safeLabel}', this.checked)" /><span>${esc(label)}</span></label>`;
-            }).join("")}
-          </div>
-        </div>
-      `).join("");
-
-      box.innerHTML = `
+          <div class="chips">${grp.items.map(label => {
+            const safeLabel = label.replace(/'/g, "\\'");
+            const safeId = id.replace(/'/g, "\\'");
+            return `<label class="chip"><input type="checkbox" ${curParts.includes(label) ? "checked" : ""} onchange="toggleSurveyChip('${safeId}', '${safeLabel}', this.checked)" /><span>${esc(label)}</span></label>`;
+          }).join("")}</div>
+        </div>`).join("");
+      document.getElementById("modalBox").innerHTML = `
         <h3>Khảo sát / Thực trạng: ${esc(it.tieu_de || ("Mã #" + id))}</h3>
-        <div class="chk-wrap">
-          ${surveyHtml}
-          <textarea id="modalNoteInput" class="chk-note" rows="2" placeholder="Ghi chú thêm (vd: giá thuê 10tr/tháng, hẻm 4.5m...)" oninput="onModalNoteInput('${esc(id)}', this.value)">${esc(curNote)}</textarea>
-        </div>
-        <div style="margin-top:10px;text-align:right;">
-          <button class="sec" onclick="closeModal()">Đóng</button>
-        </div>
-      `;
+        <div class="chk-wrap">${surveyHtml}<textarea id="modalNoteInput" class="chk-note" rows="2" placeholder="Ghi chú thêm (vd: giá thuê 10tr/tháng, hẻm 4.5m...)" oninput="onModalNoteInput('${esc(id)}', this.value)">${esc(curNote)}</textarea></div>
+        <div style="margin-top:10px;text-align:right;"><button class="sec" onclick="closeModal()">Đóng</button></div>`;
       document.getElementById("modalBg").style.display = "flex";
     }
-
     async function openImagesModal(idx) {
-      const it = filtered[idx];
-      if (!it) return;
+      const it = filtered[idx]; if (!it) return;
       const code = String(it.ma_nguon || it.id || "").trim();
       let imgs = Array.isArray(it.images) ? it.images.slice() : [];
       if (!imgs.length && code) {
         try {
           const r = await fetch(`/api/bachnavy/media/list?code=${encodeURIComponent(code)}`);
-          if (r.ok) {
-            const d = await r.json();
-            if (d && Array.isArray(d.images)) imgs = d.images;
-          }
+          if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.images)) imgs = d.images; }
         } catch (_) {}
       }
-      const box = document.getElementById("modalBox");
       const grid = imgs.length
         ? imgs.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:block;"><img src="${esc(u)}" loading="lazy" style="width:100%;height:140px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;" /></a>`).join("")
         : `<div style="color:#64748b;padding:14px 0;">Chưa tìm thấy ảnh cho mã <b>${esc(code)}</b>.</div>`;
-      box.innerHTML = `<h3>Hình ảnh: ${esc(code)} (${imgs.length} ảnh)</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px;">${grid}</div><div style="margin-top:12px;text-align:right;"><button class="sec" onclick="closeModal()">Đóng</button></div>`;
+      document.getElementById("modalBox").innerHTML = `
+        <h3>Hình ảnh: ${esc(code)} (${imgs.length} ảnh)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px;">${grid}</div>
+        <div style="margin-top:12px;text-align:right;"><button class="sec" onclick="closeModal()">Đóng</button></div>`;
       document.getElementById("modalBg").style.display = "flex";
     }
     function closeModal() { document.getElementById("modalBg").style.display = "none"; }
@@ -692,6 +1185,7 @@
       const mt = it.mat_tien ? `${esc(it.mat_tien)}m` : "-";
       const floors = esc(formatFloors(it.so_tang));
       switch (colKey) {
+        case "select": return `<td class="sel-cell" onclick="event.stopPropagation()"><input type="checkbox" class="row-chk" ${isSelected(id) ? "checked" : ""} onchange="toggleSelectRow('${esc(id)}', this.checked)" /></td>`;
         case "idx": return `<td>${gIdx + 1}</td>`;
         case "ma_nguon": return `<td><b>${esc(it.ma_nguon || id)}</b></td>`;
         case "tieu_de": return `<td style="min-width:220px;">${esc(it.tieu_de || "")}</td>`;
@@ -705,88 +1199,99 @@
         case "diem": return `<td class="score-cell" onclick="event.stopPropagation();openScoreDetail(${gIdx})"><b>${esc(it.diem ?? "-")}</b></td>`;
         case "phan_loai": return `<td class="score-cell" onclick="event.stopPropagation();openScoreDetail(${gIdx})"><span class="badge ${tierClass(it.phan_loai)}">${esc(it.phan_loai || "-")}</span></td>`;
         case "maps": return `<td onclick="event.stopPropagation()"><a class="map-link" href="${esc(mapsUrl(it))}" target="_blank" rel="noopener">Mở Maps</a></td>`;
+        case "qh": {
+          const qUrl = getQhUrl(it, id), qNote = getQhNote(it, id), info = buildQhQueryText(it);
+          const safeId = String(id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          const safeTitle = String(it.ma_nguon || id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          const coordLabel = info.coords ? `${info.coords.lat.toFixed(5)},${info.coords.lng.toFixed(5)}` : (info.loc ? "Chưa tọa độ" : "Thiếu vị trí");
+          return `<td onclick="event.stopPropagation()" style="white-space:nowrap;">${qUrl ? `<a class="qh-link" href="${esc(qUrl)}" target="_blank" rel="noopener">QH</a>` : `<button type="button" class="qh-btn" title="${esc(info.loc || "Mở GIS Xây dựng TP.HCM")}" onclick="copyQhQueryAndOpen(filtered[${gIdx}], '${esc(buildQhLookupUrl(it))}')">Tra QH</button>`} <button type="button" class="qh-btn ${qNote ? "has-qh" : ""}" onclick="editQhInfo('${safeId}','${safeTitle}', false)">${qNote ? esc(qNote.slice(0,14)) : "+ QH"}</button><div style="font-size:10.5px;color:#64748b;margin-top:2px;">${esc(coordLabel)}</div></td>`;
+        }
         case "source_link": return `<td onclick="event.stopPropagation()">${src ? `<a class="src-link" href="${esc(src)}" target="_blank" rel="noopener">Link gốc</a>` : "-"}</td>`;
         case "images": {
           const imgs = Array.isArray(it.images) ? it.images : [];
-          const label = imgs.length ? `Xem (${imgs.length})` : "Xem ảnh";
-          return `<td onclick="event.stopPropagation()" style="white-space:nowrap;">
-            <button type="button" class="map-link" style="border:none;cursor:pointer;" onclick="openImagesModal(${gIdx})">${label}</button>
-          </td>`;
+          return `<td onclick="event.stopPropagation()" style="white-space:nowrap;"><button type="button" class="map-link" style="border:none;cursor:pointer;" onclick="openImagesModal(${gIdx})">${imgs.length ? `Xem (${imgs.length})` : "Xem ảnh"}</button></td>`;
         }
         case "post": return `<td onclick="event.stopPropagation()"><button class="post-btn" onclick="openPostModal(${gIdx})">Đăng tin</button></td>`;
-        case "survey": return `
-          <td onclick="event.stopPropagation()">
-            <button id="surveyBtn_${esc(id)}" class="survey-btn ${curNote ? "has-data" : ""}" onclick="openSurveyModal(${gIdx})">${curNote ? "Đã khảo sát / Sửa" : "+ Check thực trạng"}</button>
-            <div id="surveyPrev_${esc(id)}" class="survey-preview">${esc(curNote)}</div>
-          </td>`;
+        case "manager": return `<td class="owner-cell" onclick="event.stopPropagation()">${renderManagerCell(it, id)}</td>`;
+        case "survey": return `<td onclick="event.stopPropagation()"><button id="surveyBtn_${esc(id)}" class="survey-btn ${curNote ? "has-data" : ""}" onclick="openSurveyModal(${gIdx})">${curNote ? "Đã khảo sát / Sửa" : "+ Check thực trạng"}</button><div id="surveyPrev_${esc(id)}" class="survey-preview">${esc(curNote)}</div></td>`;
         default: return `<td>-</td>`;
       }
     }
-
+    function getRoadType(it, sid) {
+      const text = [it.ngo_hem, it.duong, it.tieu_de, it["17. Ngõ / Hẻm"], it["16. Loại hình"], notes[sid] || ""]
+        .join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (/\b(mat tien|mt pho|mat pho|duong lon|mat duong)\b/.test(text) && !/\b(gan mat tien|cach mat tien)\b/.test(text)) return "mat_tien";
+      if (/\b(o to|oto|xe hoi|hxh|gara|xe tai)\b/.test(text)) return "oto";
+      if (/\b(ba gac|3 gac|bagac)\b/.test(text)) return "ba_gac";
+      if (/\b(xe may|hxm)\b/.test(text)) return "xe_may";
+      if (/\b(hem|ngo)\b/.test(text)) return "hem_khac";
+      return "khac";
+    }
     function render() {
       const cols = activeColumns();
-      renderHead(cols);
       const items = (db && db.items) || [];
       const meta = document.getElementById("meta");
       const tbody = document.getElementById("tbody");
+      updateViewBar();
       if (!db) {
-        meta.textContent = "Chưa có dữ liệu — bấm Cập nhật data";
+        renderHead(cols);
+        meta.textContent = "Chưa có dữ liệu — bấm Cập nhật";
         tbody.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center;padding:24px;">Chưa có dữ liệu</td></tr>`;
         return;
       }
       const q = document.getElementById("q").value.trim().toLowerCase();
       const ward = document.getElementById("ward").value;
       const tier = document.getElementById("tier").value;
+      const roadType = document.getElementById("roadType").value;
       const pMin = parseNum(document.getElementById("priceMin").value);
       const pMax = parseNum(document.getElementById("priceMax").value);
       const aMin = parseNum(document.getElementById("areaMin").value);
       const aMax = parseNum(document.getElementById("areaMax").value);
-
-      filtered = items.filter(it => {
+      const mtMin = parseNum(document.getElementById("mtMin").value);
+      const mtMax = parseNum(document.getElementById("mtMax").value);
+      filtered = items.filter((it, idx) => {
+        const sid = String(it.id ?? idx);
+        if (onlySelected && !isSelected(sid)) return false;
         if (ward && String(it.phuong || "").trim() !== ward) return false;
         if (tier && String(it.phan_loai || "").trim() !== tier) return false;
-
+        if (roadType && getRoadType(it, sid) !== roadType) return false;
         if (Number.isFinite(pMin) || Number.isFinite(pMax)) {
-          const p = parseNum(it.gia_ty);
-          if (!Number.isFinite(p)) return false;
+          const p = parseNum(it.gia_ty); if (!Number.isFinite(p)) return false;
           if (Number.isFinite(pMin) && p < pMin) return false;
           if (Number.isFinite(pMax) && p > pMax) return false;
         }
         if (Number.isFinite(aMin) || Number.isFinite(aMax)) {
-          const a = getAreaNum(it);
-          if (!Number.isFinite(a)) return false;
+          const a = getAreaNum(it); if (!Number.isFinite(a)) return false;
           if (Number.isFinite(aMin) && a < aMin) return false;
           if (Number.isFinite(aMax) && a > aMax) return false;
         }
-
-        if (!q) return true;
-        return JSON.stringify(it).toLowerCase().includes(q);
+        if (Number.isFinite(mtMin) || Number.isFinite(mtMax)) {
+          const mt = parseNum(it.mat_tien); if (!Number.isFinite(mt)) return false;
+          if (Number.isFinite(mtMin) && mt < mtMin) return false;
+          if (Number.isFinite(mtMax) && mt > mtMax) return false;
+        }
+        return !q || JSON.stringify(it).toLowerCase().includes(q);
       });
-
       filtered.sort(compareItems);
-
       const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       if (page > totalPages) page = totalPages;
       const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
+      renderHead(cols);
       const curCol = COLUMNS.find(c => c.key === sortKey);
-      const sortTxt = curCol && curCol.type !== "none" ? ` • Sắp xếp: ${curCol.label} (${sortDir === "asc" ? "↑" : "↓"})` : "";
-      meta.textContent = `${filtered.length}/${items.length} căn • Cập nhật: ${esc(db.updated_at || "")}${sortTxt}`;
+      meta.textContent = `${filtered.length}/${items.length} căn • ${esc(db.updated_at || "")}${curCol && curCol.type !== "none" ? ` • Sắp xếp: ${curCol.label} (${sortDir === "asc" ? "↑" : "↓"})` : ""}`;
       document.getElementById("pageInfo").textContent = `Trang ${page}/${totalPages}`;
-
       tbody.innerHTML = slice.map((it, i) => {
         const gIdx = (page - 1) * PAGE_SIZE + i;
         const id = String(it.id ?? gIdx);
-        const curNote = String(notes[id] || "").trim();
-        const src = sourceUrl(it);
-        return `<tr onclick="openSurveyModal(${gIdx})">${cols.map(c => renderCell(c.key, it, gIdx, id, curNote, src)).join("")}</tr>`;
+        return `<tr id="row_${esc(id)}" class="${isSelected(id) ? "selected-row" : ""}" onclick="openSurveyModal(${gIdx})">${cols.map(c => renderCell(c.key, it, gIdx, id, String(notes[id] || "").trim(), sourceUrl(it))).join("")}</tr>`;
       }).join("");
     }
-
     (async () => {
+      requestGpsOnce();
       renderColChecks();
       try { localStorage.removeItem("bachnavy_items_cache_v1"); } catch (_) {}
       try { db = await idbGet("data"); } catch (_) {}
+      await loadSharedOwnersTk();
       populateFilters();
       render();
       syncData();
@@ -794,3 +1299,9 @@
   </script>
 </body>
 </html>
+'@ | Set-Content -Path "D:\BachRealty\_pages_sync\index.html" -Encoding UTF8
+
+Set-Location "D:\BachRealty\_pages_sync"
+git add index.html
+git commit -m "Rebuild index.html: fix CSS *, closeModal, va cot Hinh anh"
+git push
